@@ -1,0 +1,368 @@
+/* ---------- Giao diện POE 2: Wraeclast đêm tàn lửa, vàng đồng cổ ---------- */
+:root { font-variant-numeric: tabular-nums; }
+
+body { background: #0d0a07; }
+
+.app-shell {
+  background:
+    radial-gradient(900px 560px at 50% -120px, rgba(232, 180, 90, 0.16), transparent 70%),
+    radial-gradient(760px 620px at 100% 520px, rgba(255, 122, 47, 0.1), transparent 72%),
+    linear-gradient(180deg, #0d0a07 0, #120d08 34%, #150e08 70%, #1a1108 100%);
+}
+.app-shell::before { background: radial-gradient(circle at 18% 38%, rgba(255, 122, 47, .07), transparent 26%), radial-gradient(circle at 88% 72%, rgba(232, 180, 90, .08), transparent 22%); }
+.app-shell::after { border-top-color: rgba(232, 180, 90, .22); border-bottom-color: rgba(255, 122, 47, .14); }
+.ambient-one { background: #7a2f10; opacity: 0.2; }
+.ambient-two { background: #d8a24a; opacity: 0.12; }
+.site-header, main, .site-footer { position: relative; z-index: 1; }
+.site-header { z-index: 20; border-bottom-color: rgba(232, 180, 90, .22); }
+.brand small { color: #e8b45a; }
+
+/* Tàn lửa bay lên */
+.ember-field { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.ember-field i { position: absolute; bottom: -12px; width: 4px; height: 4px; border-radius: 50%; background: #ffb052; box-shadow: 0 0 8px 2px rgba(255, 140, 60, .45); opacity: 0; animation: ember-rise 22s linear infinite; will-change: transform; }
+.ember-field i:nth-child(1) { left: 6%; animation-delay: -3s; }
+.ember-field i:nth-child(2) { left: 16%; animation-delay: -15s; animation-duration: 27s; width: 3px; height: 3px; }
+.ember-field i:nth-child(3) { left: 30%; animation-delay: -9s; animation-duration: 30s; }
+.ember-field i:nth-child(4) { left: 44%; animation-delay: -21s; animation-duration: 25s; width: 5px; height: 5px; background: #e8b45a; }
+.ember-field i:nth-child(5) { left: 58%; animation-delay: -6s; animation-duration: 32s; width: 3px; height: 3px; }
+.ember-field i:nth-child(6) { left: 70%; animation-delay: -18s; }
+.ember-field i:nth-child(7) { left: 82%; animation-delay: -12s; animation-duration: 28s; width: 3px; height: 3px; background: #e8b45a; }
+.ember-field i:nth-child(8) { left: 92%; animation-delay: -24s; animation-duration: 24s; }
+.ember-field i:nth-child(9) { left: 24%; animation-delay: -27s; animation-duration: 34s; width: 2px; height: 2px; }
+.ember-field i:nth-child(10) { left: 64%; animation-delay: -1s; animation-duration: 29s; width: 2px; height: 2px; }
+@keyframes ember-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: .5; }
+  50% { transform: translate3d(34px, -55vh, 0); opacity: .38; }
+  92% { opacity: .22; }
+  100% { transform: translate3d(-18px, -112vh, 0); opacity: 0; }
+}
+
+/* Tiêu đề: vàng đồng Wraeclast, chữ serif cổ */
+h1, h2, .section-heading h2, .support-section h2, .bw-hero h2, .bw-detail-title, .kg-info h3 {
+  font-family: 'Playfair Display', 'Inter Tight', serif;
+  letter-spacing: .01em;
+}
+h1 em, h2 em, .section-heading h2 em {
+  background: linear-gradient(180deg, #fff1c4 0%, #f7c868 52%, #d2913a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 2px 10px rgba(247, 200, 104, 0.3));
+}
+h1 { text-shadow: 0 3px 22px rgba(10, 6, 2, 0.85); line-height: 1.14 !important; letter-spacing: 0 !important; }
+h2 { letter-spacing: 0 !important; line-height: 1.2 !important; }
+.eyebrow, .eyebrow-orange { color: #f3c877 !important; }
+.eyebrow::before { content: ""; flex: none; width: 26px; height: 13px; background: url("./assets/rune-mark.svg") center / contain no-repeat; }
+.hero-copy > p { border-left-color: #a97b3f; color: #cfc3ac; }
+
+/* Logo chữ PATH OF EXILE II */
+.poe2-logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 800;
+  font-size: clamp(26px, 3vw, 44px);
+  letter-spacing: .16em;
+  line-height: 1.1;
+  margin: 0 0 10px -2px;
+  background: linear-gradient(180deg, #fff3cf 0%, #edc06a 55%, #b07a2e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(232, 180, 90, .35));
+}
+.poe2-logo b { font-weight: 900; letter-spacing: .1em; }
+
+/* Nhãn máy tính không dính nhau */
+@media (min-width: 861px) {
+  .calc-inputs-bar { grid-template-columns: 1.15fr 1.15fr 0.8fr 1.3fr auto; }
+}
+
+/* Số tiền sắc nét: bỏ quầng sáng làm nhoè nét chữ */
+.calc-screen-val, .cc-rate b, .cc-rate b * {
+  text-shadow: none !important;
+  filter: none !important;
+  letter-spacing: 0 !important;
+  -webkit-font-smoothing: auto;
+}
+.calc-screen-val { color: #5cf29a !important; font-size: 24px !important; font-weight: 700 !important; }
+
+/* Thanh menu: chỉ một vạch sáng, chạy bằng transform để mượt */
+.main-nav a.active::after { display: none !important; }
+.nav-gliding-glow-bar { left: 0 !important; width: 100px !important; opacity: 0; transform-origin: left center; will-change: transform; background: #f7c868 !important; box-shadow: 0 0 8px rgba(247, 200, 104, 0.8) !important; transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease !important; }
+.lang-toggle-btn { background: rgba(26, 18, 10, .9); border-color: rgba(232, 180, 90, .4); }
+.lang-toggle-btn:hover { border-color: #ff9d4a; color: #ffb774; box-shadow: 0 0 12px rgba(255, 157, 74, .3); }
+
+/* Quầng nền vẽ sẵn thay cho blur nặng, cuộn trang nhẹ hơn */
+.ambient { filter: none !important; }
+.ambient-one { background: radial-gradient(closest-side, #7a2f10, transparent) !important; width: 760px !important; height: 760px !important; }
+.ambient-two { background: radial-gradient(closest-side, #d8a24a, transparent) !important; width: 640px !important; height: 640px !important; }
+
+/* Dải phân cách phù văn giữa các mục */
+.pricing-section, .unified-booster-section, .community-section { position: relative; }
+.pricing-section::before, .community-section::before {
+  content: "";
+  display: block;
+  height: 40px;
+  margin: -56px 0 44px;
+  background: url("./assets/rune-mark.svg") center / 52px 26px no-repeat, linear-gradient(90deg, transparent, rgba(255, 226, 160, 0.5) 22%, transparent 42%, transparent 58%, rgba(255, 122, 47, 0.45) 78%, transparent) center / 100% 1px no-repeat;
+}
+
+/* Khung vàng đồng: viền vàng sang ember */
+.market-panel, .feature-strip, .unified-booster-section {
+  border: 1px solid transparent !important;
+  border-image: linear-gradient(120deg, rgba(255, 226, 160, 0.7), rgba(232, 180, 90, 0.3) 48%, rgba(255, 122, 47, 0.65)) 1 !important;
+  box-shadow: 0 18px 46px rgba(8, 4, 2, 0.55), 0 0 34px rgba(232, 180, 90, 0.08);
+}
+.market-panel { background: linear-gradient(180deg, rgba(28, 21, 13, 0.88), rgba(16, 11, 7, 0.94)) !important; }
+.market-toolbar { border-bottom-color: rgba(232, 180, 90, .18); }
+.game-select-toggle { background: rgba(26, 18, 10, .95); border-color: rgba(232, 180, 90, .4); }
+.game-select-toggle.static { cursor: default; }
+.game-select-toggle:hover { border-color: rgba(232, 180, 90, .65); }
+.game-select-toggle small { color: #9c8d72; }
+.game-select-toggle b { color: #f2ead9; }
+.refresh-button { border-color: rgba(232, 180, 90, .35); color: #b7a98f; }
+.refresh-button:hover { color: #ffb774; border-color: #a97b3f; }
+
+/* Nút chính */
+.primary-button {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #ffe5a8;
+  background: linear-gradient(180deg, #ffe08e, #eeb04a 55%, #c9832a) !important;
+  color: #2a1704 !important;
+  box-shadow: 0 8px 24px rgba(238, 176, 74, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+.primary-button::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent); transform: skewX(-18deg); transition: left 0.55s ease; pointer-events: none; }
+.primary-button:hover::after { left: 120%; }
+
+/* ---------- Bảng giá: league + 2 ô currency ---------- */
+.league-grid { grid-template-columns: repeat(4, 1fr); }
+.league-card {
+  min-height: 84px !important;
+  height: auto !important;
+  background: #17110a !important;
+  border: 1.5px solid rgba(232, 180, 90, .2) !important;
+  color: #9c8d72 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .5) !important;
+}
+.league-card:hover { border-color: rgba(232, 180, 90, .5) !important; color: #d9cdb4 !important; }
+.league-card.selected {
+  border-color: #e8b45a !important;
+  background: linear-gradient(145deg, rgba(122, 74, 22, .5), rgba(40, 24, 10, .9)) !important;
+  box-shadow: inset 0 0 22px rgba(232, 180, 90, .12), 0 0 16px rgba(232, 180, 90, .12) !important;
+  color: #f7efdd !important;
+}
+.league-card .rc-title { color: inherit !important; text-shadow: none !important; font-size: 13px; letter-spacing: .04em; }
+.league-card.selected .rc-title { color: #ffd98a !important; text-shadow: none !important; }
+.league-card .rc-meta { color: #9c8d72 !important; opacity: 1 !important; max-height: 40px !important; transform: none !important; margin-top: 5px; }
+.league-card.selected .rc-meta { color: #e5c68c !important; }
+.league-card .rc-meta-sep { color: #6d5f49 !important; }
+
+.active-region { background: rgba(122, 74, 22, .18); border-color: rgba(232, 180, 90, .25); color: #e8b45a; }
+.active-region small { color: #9c8d72; }
+
+.currency-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+.currency-card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 16px 18px;
+  background: linear-gradient(145deg, rgba(32, 24, 14, .92), rgba(18, 12, 7, .96));
+  border: 1px solid rgba(232, 180, 90, .25);
+  border-radius: 6px;
+  cursor: pointer;
+  color: #f2ead9;
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  font: inherit;
+}
+.currency-card:hover { border-color: rgba(232, 180, 90, .65); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(8, 4, 2, .5); }
+.currency-card.selected { border-color: #e8b45a; box-shadow: inset 0 0 24px rgba(232, 180, 90, .1), 0 0 18px rgba(232, 180, 90, .14); }
+.cc-icon { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .6)); }
+.cc-name { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cc-name b { font-size: 16px; font-weight: 800; letter-spacing: .02em; }
+.cc-name small { font-size: 10.5px; color: #9c8d72; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.cc-rate { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.cc-rate b { font-size: 26px; font-weight: 900; color: #ffd98a; line-height: 1; }
+.cc-rate small { font-size: 11px; color: #9c8d72; font-weight: 600; }
+.cc-sell {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid #a97b3f; color: #ffcf8a; border-radius: 4px;
+  padding: 9px 14px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+  background: transparent; transition: .2s;
+}
+.currency-card:hover .cc-sell { background: #c9832a; border-color: #c9832a; color: #2a1704; }
+.currency-note { margin: 12px 2px 0; font-size: 11.5px; color: #9c8d72; }
+
+/* Máy tính USDT */
+.quick-calculator-card { background: rgba(20, 14, 8, .92); border-color: rgba(232, 180, 90, .35); }
+.quick-calculator-card::before { border-top-color: #e8b45a; border-left-color: #e8b45a; }
+.quick-calculator-card::after { border-bottom-color: #ff7a2f; border-right-color: #ff7a2f; }
+.calc-top-sub { color: #9c8d72; }
+.calc-currency-pills { background: rgba(12, 8, 4, .9); border-color: rgba(232, 180, 90, .35); }
+.ccp-label { color: #b7a98f; }
+.ccp-pill.active { cursor: default; }
+.ccp-rate-badge { color: #ffb774; background: rgba(255, 157, 74, .12); border-color: rgba(255, 157, 74, .25); }
+.calc-input-item label { color: #b7a98f; }
+.calc-input-item select, .calc-input-item input { background: rgba(12, 8, 4, .9); border-color: rgba(232, 180, 90, .35); color: #f2ead9; }
+.calc-input-item select:focus, .calc-input-item input:focus { border-color: #e8b45a; box-shadow: 0 0 10px rgba(232, 180, 90, .25); }
+.calc-input-item select option { background: #17110a; color: #f2ead9; }
+.calc-amount-unit { color: #ffb774; }
+.calc-display-screen { background: rgba(10, 16, 10, .9); flex-wrap: wrap; height: auto; min-height: 42px; padding: 6px 14px; row-gap: 4px; }
+.calc-screen-convert-pill.static { cursor: default; color: #b7a98f; border-color: rgba(232, 180, 90, .3); background: rgba(232, 180, 90, .08); }
+.calc-sell-btn { background: linear-gradient(180deg, #ffe08e, #eeb04a 55%, #c9832a); color: #2a1704; border: 1px solid #ffe5a8; }
+.calc-sell-btn:hover { box-shadow: 0 10px 26px rgba(238, 176, 74, .35); }
+.market-footer { border-top-color: rgba(232, 180, 90, .2); color: #9c8d72; }
+.market-footer a { color: #e8b45a; }
+
+/* Thẻ cộng đồng */
+.comm-channel-card { border-color: rgba(232, 180, 90, .22) !important; background: linear-gradient(135deg, rgba(30, 22, 13, .85), rgba(17, 12, 7, .94)) !important; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.comm-channel-card:hover { transform: translateY(-3px); border-color: rgba(255, 226, 160, 0.7) !important; box-shadow: 0 10px 28px rgba(8, 4, 2, 0.6), 0 0 20px rgba(247, 200, 104, 0.18); }
+.ccc-content small { color: #b7a98f; }
+.ccc-action-tag { color: #e8b45a; }
+.hub-link-badge { background: rgba(232, 180, 90, .14); border-color: #e8b45a; color: #ffd98a; }
+.hub-link-badge:hover { background: #e8b45a; color: #241503; box-shadow: 0 0 20px rgba(232, 180, 90, .45); }
+
+/* Chân trang */
+.site-footer { border-top: 1px solid transparent; border-image: linear-gradient(90deg, transparent, rgba(255, 226, 160, 0.55) 25%, rgba(255, 122, 47, 0.5) 75%, transparent) 1; color: #8a7c64; }
+
+/* ---------- Khối boosting / hướng dẫn: bảng màu ấm thay cho xanh đêm ---------- */
+.support-section::before { background-image: url('/atlas.webp'); background-position: center 22%; }
+.support-section::after { background: linear-gradient(90deg, rgba(13, 9, 5, .88) 0%, rgba(13, 9, 5, .62) 45%, rgba(13, 9, 5, .74) 100%); }
+.bw {
+  --bw-bg2: #14100a;
+  --bw-panel: #1a140d;
+  --bw-panel2: #241b11;
+  --bw-panel3: #332616;
+  --bw-line: #3d2f1d;
+  --bw-line-soft: #2b2114;
+  --bw-fox: #f0762a;
+  --bw-fox-deep: #d35f17;
+  --bw-gold: #f2b84b;
+  --bw-ink: #f5f0e6;
+  --bw-ink-dim: #c4b79f;
+  --bw-ink-faint: #94866c;
+}
+.bw-art-wrap, .bw-banner { background: linear-gradient(135deg, #2b2114, #17110a); }
+.bw-art-wrap::after { background: linear-gradient(180deg, rgba(26, 20, 13, 0) 35%, var(--bw-panel) 94%); }
+.bw-banner::after { background: linear-gradient(180deg, rgba(13, 9, 5, 0) 45%, rgba(13, 9, 5, .85)); }
+.bw-tags span { background: rgba(13, 9, 5, .78); }
+.kg-info { background: rgba(20, 14, 8, .88); }
+.bw .kg-select option, .bw .kg-select optgroup { background: #14100a; }
+.kg-cur button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.kg-cur button img { width: 26px; height: 26px; object-fit: contain; }
+@media (max-width: 960px) {
+  .bw-sidebar { background: rgba(13, 9, 5, .94); }
+}
+
+@media (hover: none) {
+  input, select, textarea { font-size: 16px !important; }
+}
+@media (max-width: 350px) {
+  .ccc-main-content { flex-wrap: wrap; }
+  .ccc-content { flex: 1 1 60%; min-width: 0; }
+  .ccc-action-tag { flex-basis: 100%; text-align: right; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary-button::after { display: none; }
+  .ember-field { animation: none; display: none; }
+}
+@media (max-width: 800px) {
+  .ember-field i:nth-child(n + 5) { display: none; }
+  .calc-title-box { flex-wrap: wrap; min-width: 0; }
+  .calc-top-sub { white-space: normal !important; min-width: 0; flex-basis: 100%; }
+  .menu-toggle { width: 44px !important; height: 44px; place-items: center; }
+  .lang-toggle-btn { min-height: 40px; white-space: nowrap; }
+  .main-nav a { min-height: 44px; display: flex; align-items: center; }
+  .nav-gliding-glow-bar { display: none; }
+  .ccp-pill, .calc-screen-convert-pill { min-height: 36px; }
+  input, select, textarea { font-size: 16px !important; }
+  .league-grid { grid-template-columns: repeat(2, 1fr); }
+  .league-card { padding: 0 4px !important; }
+  .league-card .rc-title { font-size: 11.5px !important; letter-spacing: 0 !important; white-space: normal !important; line-height: 1.2; text-align: center; }
+  .currency-grid { grid-template-columns: 1fr; }
+  .currency-card { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; padding: 12px 14px; }
+  .cc-icon { width: 44px; height: 44px; }
+  .cc-rate b { font-size: 21px; }
+  .cc-sell { grid-column: 2 / -1; justify-content: center; }
+}
+
+/* ---------- Phần đầu trang: nền gương Mirror phủ kín, chữ nằm vùng tối bên trái ---------- */
+.hero-section { isolation: isolate; min-height: min(calc(86vh / var(--z, 1)), 820px); }
+.hero-backdrop { position: absolute; z-index: -1; top: -80px; height: calc(100vh / var(--z, 1)); left: 50%; width: calc(100vw / var(--z, 1)); transform: translateX(-50%); overflow: hidden; pointer-events: none; }
+.hero-backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.hero-backdrop::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(13, 9, 5, .92) 0%, rgba(13, 9, 5, .62) 26%, rgba(13, 9, 5, .12) 46%, rgba(13, 9, 5, 0) 60%),
+    linear-gradient(180deg, rgba(13, 9, 5, .5) 0%, rgba(13, 9, 5, 0) 14%, rgba(13, 9, 5, 0) 78%, #0d0a07 100%);
+}
+.hero-backdrop img { filter: brightness(1.05) saturate(1.08); }
+@media (min-width: 801px) {
+  .hero-backdrop img { width: 118%; max-width: none; }
+}
+@media (max-width: 800px) {
+  .hero-copy { width: 100%; }
+  .hero-backdrop img { object-position: 62% 70%; }
+  .hero-backdrop::after { background: linear-gradient(180deg, rgba(13, 9, 5, .4) 0%, rgba(13, 9, 5, .72) 45%, rgba(13, 9, 5, .95) 75%, #0d0a07 100%); }
+}
+
+/* ---------- Màn hình rộng: nới khung và phóng cả trang theo bậc ---------- */
+@media (min-width: 1440px) {
+  html { zoom: 1.12; --z: 1.12; }
+  .site-header, .hero-section, .feature-strip, .pricing-section, .support-section, .community-banner, .site-footer { width: min(1400px, calc(100% - 48px)); }
+  .community-section { width: min(100% - 44px, 1400px); }
+  .unified-booster-section { width: min(1420px, calc(100% - 32px)) !important; }
+}
+@media (min-width: 1700px) { html { zoom: 1.25; --z: 1.25; } }
+@media (min-width: 2000px) { html { zoom: 1.4; --z: 1.4; } }
+@media (min-width: 2400px) { html { zoom: 1.55; --z: 1.55; } }
+
+/* ---------- Căn chỉnh điện thoại / máy tính bảng ---------- */
+section[id] { scroll-margin-top: 14px; }
+@media (max-width: 800px) {
+  .unified-booster-section, .community-section { width: min(100% - 32px, 620px) !important; }
+  .community-grid { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (max-width: 560px) {
+  .support-section { padding: 26px 12px !important; margin: 36px auto !important; }
+  .ccc-main-content { flex-wrap: wrap; gap: 12px; padding: 14px 16px; }
+  .ccc-content { flex: 1 1 0; min-width: 0; }
+  .ccc-action-tag { flex-basis: 100%; justify-content: flex-end; }
+  .site-footer { padding-bottom: 90px; }
+}
+/* overflow: clip vẫn cắt nền như hidden nhưng cho phép cột danh mục / khung tóm tắt dính khi cuộn */
+.support-section.unified-booster-section { overflow: clip !important; }
+.app-shell { overflow: clip !important; }
+
+/* ===== GEGE: bỏ logo + gạch sáng ở tiêu đề, bỏ viền phát sáng khi hover thẻ ===== */
+.bw-sec-title img,
+.bw-sec-title::after {
+  display: none !important;
+  content: none !important;
+}
+.bw-sec-title { gap: 0 !important; }
+
+/* Hover: giữ nổi khối, bỏ viền/quầng sáng */
+.bw-card:hover, .bw-card:focus-visible,
+.rb-card:not(:disabled):hover, .rb-card:focus-visible,
+.p-card:hover, .p-card:focus-visible,
+.comm-channel-card:hover,
+.comm-card-zalo:hover, .comm-card-fb:hover, .comm-card-group:hover,
+.comm-card-discord:hover, .comm-card-admin:hover,
+.service-card:hover,
+.bw-ask:hover, .ask-float:hover {
+  border-color: rgba(255, 255, 255, .16) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55) !important;
+}
+.comm-card-zalo:hover .zalo-bg,
+.comm-card-fb:hover .fb-bg,
+.comm-card-group:hover .group-bg,
+.comm-card-discord:hover .discord-bg {
+  box-shadow: none !important;
+}
+.league-card.selected { box-shadow: inset 0 0 22px rgba(232, 180, 90, .12) !important; }
+.comm-channel-card:hover .ccc-action-tag { text-shadow: none !important; }

@@ -12,8 +12,10 @@ export interface League {
   code: string;
   name: L;
   sub: L;
-  divine: number; // USDT trả cho 1 Divine Orb
-  mirror: number; // USDT trả cho 1 Mirror of Kalandra
+  divine: number; // USDT trả cho 1 Divine Orb (người bán nhận)
+  mirror: number; // USDT trả cho 1 Mirror of Kalandra (người bán nhận)
+  divineBuy: number; // USDT người mua trả cho 1 Divine Orb
+  mirrorBuy: number; // USDT người mua trả cho 1 Mirror of Kalandra
 }
 
 /* Chỉ còn 1 server: NEW (league mùa mới).
@@ -23,8 +25,10 @@ export const LEAGUES: League[] = [
     code: 'NEW',
     name: l('NEW LEAGUE', 'NEW LEAGUE'),
     sub: l('Server mới · Softcore', 'New server · Softcore'),
-    divine: 0.25, // USDT / 1 Divine
-    mirror: 300, // USDT / 1 Mirror
+    divine: 0.25, // USDT / 1 Divine — giá team thu mua
+    mirror: 300, // USDT / 1 Mirror — giá team thu mua
+    divineBuy: 0.3, // USDT / 1 Divine — giá team bán ra
+    mirrorBuy: 340, // USDT / 1 Mirror — giá team bán ra
   },
 ];
 
@@ -36,6 +40,8 @@ export const CURRENCIES: { id: CurrencyId; name: L; icon: string; unit: L }[] = 
 ];
 
 export const rateOf = (league: League, cur: CurrencyId) => (cur === 'mirror' ? league.mirror : league.divine);
+export const buyRateOf = (league: League, cur: CurrencyId) =>
+  cur === 'mirror' ? league.mirrorBuy : league.divineBuy;
 
 export const fmtUsdt = (n: number, dec = 2) =>
   n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' USDT';

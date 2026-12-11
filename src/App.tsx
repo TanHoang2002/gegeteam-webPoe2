@@ -232,8 +232,8 @@ function App() {
               </button>
             </div>
 
-            {/* Chọn league: Softcore / Hardcore mùa hiện tại + Standard / Hardcore vĩnh viễn */}
-            <div className="region-grid league-grid">
+            {/* Server: chỉ 1 server mới (NEW LEAGUE) */}
+            <div className={`region-grid league-grid ${LEAGUES.length === 1 ? 'is-single' : ''}`}>
               {LEAGUES.map((lg) => {
                 const isSelected = activeLeague === lg.code;
                 return (
@@ -294,56 +294,65 @@ function App() {
             </div>
             <p className="currency-note">{t.pricing.mirrorNote.replace('1.200', mirrorInDivine.toLocaleString('vi-VN')).replace('1,200', mirrorInDivine.toLocaleString('en-US'))} · {lang === 'vi' ? 'rate tham khảo, chốt lại trên Discord trước khi trade' : 'reference rate, confirmed on Discord before the trade'}.</p>
 
-            {/* MÁY TÍNH USDT NHANH — thanh toán bằng USDT */}
-            <div className="quick-calculator-card" id="calc-widget">
-              <div className="calc-top-header">
-                <div className="calc-title-box">
-                  <Calculator size={18} color="#e8b45a" />
-                  <span className="calc-top-title">{t.calculator.title}</span>
-                  <span className="calc-top-sub">{t.calculator.subtitle}</span>
+            {/* BẢNG TÍNH TIỀN BÁN — người bán nhập số lượng để biết nhận bao nhiêu USDT */}
+            <div className="quick-calculator-card calc-board" id="calc-widget">
+              <div className="calc2-head">
+                <div className="calc2-head-left">
+                  <Calculator size={20} color="#e8b45a" />
+                  <div>
+                    <div className="calc2-title">{t.calculator.boardTitle}</div>
+                    <div className="calc2-sub">{t.calculator.boardSub}</div>
+                  </div>
                 </div>
-
-                <div className="calc-currency-pills">
-                  <span className="ccp-label">{t.calculator.payoutMethod}</span>
-                  <span className="ccp-pill active">
-                    <img src="./usdt-icon.svg" alt="USDT" className="ccp-usdt-icon" />
-                    {t.calculator.usdtOnly}
-                  </span>
-                  <span className="ccp-rate-badge">{t.calculator.usdtRateHint}</span>
+                <div className="calc2-server-badge">
+                  <span>{t.calculator.serverLabel}</span>
+                  <b>{league.name[lang]}</b>
+                  <small>{league.sub[lang]}</small>
                 </div>
               </div>
 
-              <div className="calc-inputs-bar">
-                <div className="calc-input-item">
-                  <label>{t.calculator.selectLeague}</label>
-                  <select value={calcLeague} onChange={(e) => setCalcLeague(e.target.value)}>
-                    {LEAGUES.map((lg) => (
-                      <option key={lg.code} value={lg.code}>
-                        {lg.name[lang]} · {lg.sub[lang]}
-                      </option>
-                    ))}
-                  </select>
+              <div className="calc2-body">
+                {/* Bước 1: chọn loại currency */}
+                <div className="calc2-step">
+                  <div className="calc2-step-label">
+                    <em>1</em> {t.calculator.stepCurrency}
+                  </div>
+                  <div className="calc2-cur-grid">
+                    {CURRENCIES.map((cur) => {
+                      const active = calcCurrency === cur.id;
+                      return (
+                        <button
+                          key={cur.id}
+                          type="button"
+                          className={`calc2-cur ${active ? 'selected' : ''}`}
+                          onClick={() => setCalcCurrency(cur.id)}
+                        >
+                          <img src={cur.icon} alt="" />
+                          <span className="calc2-cur-name">
+                            <b>{cur.name[lang]}</b>
+                            <small>
+                              {fmtRate(rateOf(calcLeagueData, cur.id))} / 1 {cur.unit[lang]}
+                            </small>
+                          </span>
+                          <span className="calc2-cur-check">{active ? '✓' : ''}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="calc-input-item">
-                  <label>{t.calculator.selectCurrency}</label>
-                  <select value={calcCurrency} onChange={(e) => setCalcCurrency(e.target.value as CurrencyId)}>
-                    {CURRENCIES.map((cur) => (
-                      <option key={cur.id} value={cur.id}>
-                        {cur.name[lang]} · {fmtRate(rateOf(calcLeagueData, cur.id))}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="calc-input-item">
-                  <label>{t.calculator.amountLabel}</label>
-                  <div className="calc-amount-input-wrap">
+                {/* Bước 2: nhập số lượng */}
+                <div className="calc2-step">
+                  <div className="calc2-step-label">
+                    <em>2</em> {t.calculator.stepAmount}
+                  </div>
+                  <div className="calc2-amount">
                     <input
                       type="number"
                       min="0"
                       step="1"
-                      placeholder="0"
+                      inputMode="decimal"
+                      placeholder={t.calculator.amountPlaceholder}
                       value={calcAmount}
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => {
@@ -356,27 +365,38 @@ function App() {
                         }
                       }}
                     />
-                    <span className="calc-amount-unit">{calcUnit}</span>
+                    <span className="calc2-amount-unit">{calcUnit}</span>
+                  </div>
+                  <div className="calc2-quick">
+                    {[100, 500, 1000, 5000, 10000].map((n) => (
+                      <button key={n} type="button" onClick={() => setCalcAmount(n)}>
+                        {n.toLocaleString('vi-VN')}
+                      </button>
+                    ))}
+                    <button type="button" className="calc2-clear" onClick={() => setCalcAmount(0)}>
+                      {t.calculator.clear}
+                    </button>
+                  </div>
+                  <div className="calc2-eq">
+                    {numericCalcAmount.toLocaleString('vi-VN')} {calcUnit} × {fmtRate(calcRate)}
                   </div>
                 </div>
 
-                <div className="calc-input-item calc-output-item">
-                  <label>{t.calculator.receive}</label>
-                  <div className="calc-display-screen">
-                    <span className="calc-screen-val">
-                      {calcTotalUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                    <span className="calc-screen-unit">USDT</span>
-                    <span className="calc-screen-convert-pill static" title={t.calculator.vndRef}>
-                      ≈ {calcTotalVnd.toLocaleString('vi-VN')} đ
-                    </span>
+                {/* Bước 3: kết quả */}
+                <div className="calc2-result">
+                  <div className="calc2-result-label">
+                    <em>3</em> {t.calculator.stepResult}
                   </div>
-                </div>
-
-                <div className="calc-cta-wrap">
+                  <div className="calc2-result-usdt">
+                    {calcTotalUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    <span> USDT</span>
+                  </div>
+                  <div className="calc2-result-vnd">
+                    ≈ {calcTotalVnd.toLocaleString('vi-VN')} đ
+                  </div>
                   <a
                     href="#currency-guide"
-                    className="calc-sell-btn"
+                    className="calc2-sell"
                     onClick={() =>
                       setGuidePrefill((p) => ({
                         league: calcLeague,
@@ -386,9 +406,12 @@ function App() {
                       }))
                     }
                   >
-                    <span>{t.calculator.sellNow}</span>
-                    <ArrowRight size={15} />
+                    {t.calculator.sellNow} <ArrowRight size={16} />
                   </a>
+                  <div className="calc2-pay">
+                    <img src="./usdt-icon.svg" alt="USDT" />
+                    {t.calculator.payoutNote}
+                  </div>
                 </div>
               </div>
             </div>

@@ -16,12 +16,16 @@ export interface League {
   mirror: number; // USDT trả cho 1 Mirror of Kalandra
 }
 
-/* Tên league hiện tại đổi theo mùa — sửa name/sub cho đúng league đang chạy. */
+/* Chỉ còn 1 server: NEW (league mùa mới).
+   Đổi tên league / rate ở đây khi sang mùa mới. */
 export const LEAGUES: League[] = [
-  { code: 'LEAGUE_SC', name: l('League hiện tại', 'Current league'), sub: l('Softcore', 'Softcore'), divine: 0.25, mirror: 300 },
-  { code: 'LEAGUE_HC', name: l('League hiện tại', 'Current league'), sub: l('Hardcore', 'Hardcore'), divine: 0.35, mirror: 420 },
-  { code: 'STANDARD', name: l('Standard', 'Standard'), sub: l('Vĩnh viễn', 'Permanent'), divine: 0.15, mirror: 200 },
-  { code: 'HARDCORE', name: l('Hardcore', 'Hardcore'), sub: l('Vĩnh viễn', 'Permanent'), divine: 0.2, mirror: 260 },
+  {
+    code: 'NEW',
+    name: l('NEW LEAGUE', 'NEW LEAGUE'),
+    sub: l('Server mới · Softcore', 'New server · Softcore'),
+    divine: 0.25, // USDT / 1 Divine
+    mirror: 300, // USDT / 1 Mirror
+  },
 ];
 
 export type CurrencyId = 'divine' | 'mirror';

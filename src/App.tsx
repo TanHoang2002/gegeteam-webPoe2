@@ -225,7 +225,7 @@ function App() {
             </div>
           </div>
 
-          <div className="market-panel">
+          <div className="market-panel price-clean">
             <div className="market-toolbar">
               <div className="game-select-wrap">
                 <div className="game-select-toggle static">
@@ -246,86 +246,67 @@ function App() {
               </button>
             </div>
 
-            {/* Server: chỉ 1 server mới (NEW LEAGUE) */}
-            <div className={`region-grid league-grid ${LEAGUES.length === 1 ? 'is-single' : ''}`}>
-              {LEAGUES.map((lg) => {
-                const isSelected = activeLeague === lg.code;
-                return (
-                  <button
-                    key={lg.code}
-                    type="button"
-                    className={`region-card league-card ${isSelected ? 'selected' : ''}`}
-                    onClick={() => setActiveLeague(lg.code)}
-                  >
-                    <div className="rc-main-content">
-                      <b className="rc-title">{lg.name[lang]}</b>
-                      <span className="rc-meta">
-                        <span>{lg.sub[lang]}</span>
-                        <i className="rc-meta-sep">•</i>
-                        <span>Divine · Mirror</span>
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="active-region">
-              <span>
-                {t.pricing.viewing} <b>{league.name[lang]} · {league.sub[lang]}</b>
+            {/* Server duy nhất: NEW LEAGUE */}
+            <div className="server-line">
+              <span className="server-pill">
+                <span className="live-pulse-dot" />
+                <b>{league.name[lang]}</b>
+                <i>·</i>
+                <span>{league.sub[lang]}</span>
               </span>
-              <small>{t.pricing.hintClick}</small>
+              <small>{t.pricing.serverNote}</small>
             </div>
 
-            {/* Hai ô currency: mỗi ô có nút BÁN / MUA để mở bảng tính */}
-            <div className="currency-grid">
+            {/* Bảng giá gọn: 1 khối, 2 dòng currency */}
+            <div className="price-list">
               {CURRENCIES.map((cur) => {
                 const rate = rateOf(league, cur.id);
                 const buy = buyRateOf(league, cur.id);
                 const isActive = trade?.cur === cur.id;
                 return (
-                  <div key={cur.id} className={`currency-card ${isActive ? 'selected' : ''}`}>
-                    <img src={cur.icon} alt="" className="cc-icon" />
-                    <span className="cc-name">
+                  <div key={cur.id} className={`price-row ${isActive ? 'is-active' : ''}`}>
+                    <img src={cur.icon} alt="" className="pr-icon" />
+                    <div className="pr-name">
                       <b>{cur.name[lang]}</b>
-                      <small>{t.pricing.rateWord} · {t.pricing.perUnit} {cur.unit[lang]}</small>
-                    </span>
-                    <span className="cc-rates">
-                      <span className="cc-rate">
+                      <small>{t.pricing.perUnit} {cur.unit[lang]}</small>
+                    </div>
+                    <div className="pr-quote">
+                      <span className="pq pq-sell">
                         <small>{t.pricing.rateSellShort}</small>
                         <b>{fmtRate(rate)}</b>
                       </span>
-                      <span className="cc-rate cc-rate-buy">
+                      <span className="pq pq-buy">
                         <small>{t.pricing.rateBuyShort}</small>
                         <b>{fmtRate(buy)}</b>
                       </span>
-                    </span>
-                    <span className="cc-actions">
-                      <button
-                        type="button"
-                        className="cc-btn cc-btn-sell"
-                        onClick={() => openTrade(cur.id, 'sell')}
-                      >
+                    </div>
+                    <div className="pr-actions">
+                      <button type="button" className="cc-btn cc-btn-sell" onClick={() => openTrade(cur.id, 'sell')}>
                         {t.pricing.sellBtn} <ArrowRight size={14} />
                       </button>
-                      <button
-                        type="button"
-                        className="cc-btn cc-btn-buy"
-                        onClick={() => openTrade(cur.id, 'buy')}
-                      >
+                      <button type="button" className="cc-btn cc-btn-buy" onClick={() => openTrade(cur.id, 'buy')}>
                         {t.pricing.buyBtn}
                       </button>
-                    </span>
+                    </div>
                   </div>
                 );
               })}
             </div>
-            <p className="currency-note">{t.pricing.mirrorNote.replace('1.200', mirrorInDivine.toLocaleString('vi-VN')).replace('1,200', mirrorInDivine.toLocaleString('en-US'))} · {lang === 'vi' ? 'rate tham khảo, chốt lại trên Discord trước khi trade' : 'reference rate, confirmed on Discord before the trade'}.</p>
+
+            <div className="price-note">
+              <span>
+                {t.pricing.mirrorNote.replace('1.200', mirrorInDivine.toLocaleString('vi-VN')).replace('1,200', mirrorInDivine.toLocaleString('en-US'))} ·{' '}
+                {lang === 'vi' ? 'rate tham khảo, chốt lại trên Discord trước khi trade' : 'reference rate, confirmed on Discord before the trade'}.
+              </span>
+              <a href="#currency-guide">
+                {t.pricing.footerLink} <ArrowRight size={14} />
+              </a>
+            </div>
 
             {/* Chưa chọn BÁN/MUA → chỉ hiện gợi ý */}
             {!trade && (
               <div className="calc-hint" aria-live="polite">
-                <Calculator size={18} color="#e8b45a" />
+                <Calculator size={17} color="#e6bd76" />
                 <span>{t.calculator.hintPick}</span>
               </div>
             )}
@@ -335,13 +316,11 @@ function App() {
               <div className={`quick-calculator-card calc-board ${isBuyMode ? 'is-buy' : 'is-sell'}`} id="calc-widget">
                 <div className="calc2-head">
                   <div className="calc2-head-left">
-                    <Calculator size={20} color={isBuyMode ? '#7cc7ff' : '#e8b45a'} />
+                    <Calculator size={18} color={isBuyMode ? '#8fcdf5' : '#e6bd76'} />
                     <div>
                       <div className="calc2-title">
                         {isBuyMode ? t.calculator.buyBoardTitle : t.calculator.boardTitle}
-                        <span className="calc2-title-cur">
-                          {' '}· {CURRENCIES.find((c) => c.id === trade.cur)!.name[lang]}
-                        </span>
+                        <span className="calc2-title-cur"> · {CURRENCIES.find((c) => c.id === trade.cur)!.name[lang]}</span>
                       </div>
                       <div className="calc2-sub">
                         {isBuyMode ? t.calculator.buyBoardSub : t.calculator.boardSub}
@@ -373,13 +352,12 @@ function App() {
                       title={t.calculator.close}
                       onClick={() => setTrade(null)}
                     >
-                      <X size={16} />
+                      <X size={15} />
                     </button>
                   </div>
                 </div>
 
                 <div className="calc2-body">
-                  {/* Bước 1: chọn loại currency */}
                   <div className="calc2-step">
                     <div className="calc2-step-label">
                       <em>1</em> {isBuyMode ? t.calculator.stepCurrencyBuy : t.calculator.stepCurrency}
@@ -401,9 +379,7 @@ function App() {
                             <img src={cur.icon} alt="" />
                             <span className="calc2-cur-name">
                               <b>{cur.name[lang]}</b>
-                              <small>
-                                {fmtRate(curRate)} / 1 {cur.unit[lang]}
-                              </small>
+                              <small>{fmtRate(curRate)} / 1 {cur.unit[lang]}</small>
                             </span>
                             <span className="calc2-cur-check">{active ? '✓' : ''}</span>
                           </button>
@@ -412,7 +388,6 @@ function App() {
                     </div>
                   </div>
 
-                  {/* Bước 2: nhập số lượng */}
                   <div className="calc2-step">
                     <div className="calc2-step-label">
                       <em>2</em> {isBuyMode ? t.calculator.stepAmountBuy : t.calculator.stepAmount}
@@ -453,7 +428,6 @@ function App() {
                     </div>
                   </div>
 
-                  {/* Bước 3: kết quả */}
                   <div className="calc2-result">
                     <div className="calc2-result-label">
                       <em>3</em> {isBuyMode ? t.calculator.stepPay : t.calculator.stepResult}
@@ -462,16 +436,9 @@ function App() {
                       {calcTotalUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       <span> USDT</span>
                     </div>
-                    <div className="calc2-result-vnd">
-                      ≈ {calcTotalVnd.toLocaleString('vi-VN')} đ
-                    </div>
+                    <div className="calc2-result-vnd">≈ {calcTotalVnd.toLocaleString('vi-VN')} đ</div>
                     {isBuyMode ? (
-                      <a
-                        href={DISCORD}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="calc2-sell"
-                      >
+                      <a href={DISCORD} target="_blank" rel="noopener noreferrer" className="calc2-sell">
                         {t.calculator.buyNow} <ArrowRight size={16} />
                       </a>
                     ) : (
@@ -498,15 +465,6 @@ function App() {
                 </div>
               </div>
             )}
-
-            <div className="market-footer">
-              <span>
-                <Clock3 size={15} /> {t.pricing.footerNote}
-              </span>
-              <a href="#currency-guide">
-                {t.pricing.footerLink} <ArrowRight size={14} />
-              </a>
-            </div>
           </div>
         </section>
 

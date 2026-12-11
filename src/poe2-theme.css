@@ -768,3 +768,338 @@ section[id] { scroll-margin-top: 14px; }
   .cc-btn { flex: 1; }
   .calc2-head-right { width: 100%; justify-content: space-between; }
 }
+
+/* ============================================================
+   BẢNG GIÁ GỌN — 1 khối duy nhất, bỏ các bảng lồng nhau
+   ============================================================ */
+.price-clean {
+  background: linear-gradient(180deg, rgba(24, 18, 12, .94), rgba(13, 9, 6, .97)) !important;
+  border: 1px solid rgba(214, 172, 104, .22) !important;
+  border-radius: 10px !important;
+  border-image: none !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55) !important;
+  padding: 4px 0 0;
+}
+.price-clean .market-toolbar {
+  border-bottom: 0 !important;
+  padding: 16px 22px 0 !important;
+}
+.price-clean .game-select-toggle {
+  background: transparent !important;
+  border-color: transparent !important;
+  padding-left: 0;
+}
+.price-clean .game-select-toggle small { letter-spacing: .14em; font-size: 10px; }
+.price-clean .game-select-toggle b { font-size: 14px; letter-spacing: .06em; }
+.price-clean .refresh-button {
+  border-color: rgba(214, 172, 104, .25);
+  background: transparent;
+  border-radius: 999px;
+  color: #a2967e;
+}
+.price-clean .refresh-button:hover { color: #ffd98a; border-color: rgba(214, 172, 104, .55); }
+
+/* Dòng server */
+.server-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 22px 18px;
+}
+.server-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #a2967e;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.server-pill .live-pulse-dot { width: 7px; height: 7px; }
+.server-pill b { color: #f0d49a; font-weight: 800; letter-spacing: .12em; }
+.server-pill i { color: #6d5f49; font-style: normal; }
+.server-line > small { font-size: 11.5px; color: #8d8067; font-weight: 600; }
+
+/* Danh sách giá: chỉ đường kẻ mảnh, không khung */
+.price-list { border-top: 1px solid rgba(214, 172, 104, .14); }
+.price-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  border-bottom: 1px solid rgba(214, 172, 104, .11);
+  transition: background .2s ease;
+}
+.price-row:hover { background: rgba(214, 172, 104, .04); }
+.price-row.is-active {
+  background: linear-gradient(90deg, rgba(214, 172, 104, .1), transparent 70%);
+  box-shadow: inset 3px 0 0 #e6bd76;
+}
+.pr-icon {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5));
+}
+.pr-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pr-name b { font-size: 16.5px; font-weight: 800; color: #f6efdf; letter-spacing: .01em; }
+.pr-name small { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8d8067; }
+.pr-quote { display: flex; align-items: center; gap: 26px; }
+.pq { display: flex; flex-direction: column; gap: 3px; }
+.pq small {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #8d8067;
+  white-space: nowrap;
+}
+.pq b { font-size: 20px; font-weight: 900; line-height: 1; letter-spacing: 0; }
+.pq-sell b { color: #f0c979; }
+.pq-buy b { color: #9ecdf0; }
+.pr-actions { display: flex; align-items: center; gap: 8px; }
+.pr-actions .cc-btn { height: 40px; padding: 0 18px; }
+
+/* Ghi chú + link dưới bảng giá */
+.price-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 22px;
+  font-size: 11.5px;
+  color: #8d8067;
+}
+.price-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d9b877;
+  font-weight: 700;
+  text-decoration: none;
+}
+.price-note a:hover { color: #ffd98a; }
+
+/* Gợi ý mở bảng tính: chỉ 1 dòng chữ, không khung */
+.price-clean .calc-hint {
+  margin: 0 22px 18px;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px dashed rgba(214, 172, 104, .18);
+  border-radius: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9a8d74;
+}
+
+/* ============================================================
+   BẢNG TÍNH: bỏ khung từng bước, chỉ 1 khối + đường chia
+   ============================================================ */
+.price-clean .calc-board {
+  margin: 0 22px 20px;
+  padding: 18px 0 4px;
+  background: none !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(214, 172, 104, .16) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.price-clean .calc-board::before,
+.price-clean .calc-board::after { display: none !important; }
+.price-clean .calc2-head {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 0;
+}
+.calc2-title { font-size: 19px !important; color: #f0d49a !important; }
+.calc2-sub { font-size: 11.5px !important; color: #8d8067 !important; }
+.calc2-modes {
+  border-radius: 999px !important;
+  border-color: rgba(214, 172, 104, .28) !important;
+  background: rgba(0, 0, 0, .35) !important;
+}
+.calc2-mode { border-radius: 999px !important; padding: 6px 16px !important; font-size: 11px !important; color: #9a8d74; }
+.calc2-mode.active {
+  background: linear-gradient(180deg, #f4d795, #e0b96f) !important;
+  color: #2a1c08 !important;
+}
+.calc-board.is-buy .calc2-mode.active {
+  background: linear-gradient(180deg, #cfe8fa, #96c9e8) !important;
+  color: #0a1a24 !important;
+}
+.calc2-close { width: 30px !important; height: 30px !important; border-color: rgba(214, 172, 104, .22) !important; color: #9a8d74; }
+
+.price-clean .calc2-body { gap: 0 !important; }
+.price-clean .calc2-step {
+  border: 0 !important;
+  background: none !important;
+  padding: 0 22px 0 0 !important;
+  gap: 9px !important;
+}
+.price-clean .calc2-step + .calc2-step { border-left: 1px solid rgba(214, 172, 104, .12) !important; padding-left: 22px !important; }
+.calc2-step-label {
+  font-size: 10.5px !important;
+  letter-spacing: .1em !important;
+  color: #9a8d74 !important;
+}
+.calc2-step-label em, .calc2-result-label em {
+  width: 17px; height: 17px; font-size: 10px;
+  background: linear-gradient(180deg, #f4d795, #e0b96f);
+  color: #2a1c08;
+}
+.calc-board.is-buy .calc2-step-label em,
+.calc-board.is-buy .calc2-result-label em { background: linear-gradient(180deg, #cfe8fa, #96c9e8); color: #0a1a24; }
+
+.calc2-cur {
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, .025) !important;
+  padding: 8px 11px !important;
+}
+.calc2-cur:hover { border-color: rgba(214, 172, 104, .3) !important; background: rgba(255, 255, 255, .04) !important; }
+.calc2-cur.selected {
+  border-color: rgba(230, 189, 118, .55) !important;
+  background: rgba(230, 189, 118, .1) !important;
+  box-shadow: none !important;
+}
+.calc2-cur img { width: 28px !important; height: 28px !important; }
+.calc2-cur-name b { font-size: 13px !important; }
+.calc2-cur-name small { font-size: 10.5px !important; color: #c9a86e !important; }
+.calc2-cur-check { background: #e6bd76 !important; width: 16px !important; height: 16px !important; font-size: 10px !important; }
+
+.calc2-amount input {
+  height: 52px !important;
+  background: rgba(0, 0, 0, .35) !important;
+  border: 1px solid rgba(214, 172, 104, .3) !important;
+  border-radius: 8px !important;
+  font-size: 24px !important;
+}
+.calc2-amount input:focus { border-color: #e6bd76 !important; box-shadow: 0 0 0 3px rgba(230, 189, 118, .13) !important; }
+.calc2-amount-unit { color: #d9b877 !important; }
+.calc2-quick button {
+  border: 1px solid rgba(214, 172, 104, .2) !important;
+  background: transparent !important;
+  border-radius: 999px !important;
+  color: #b8a888 !important;
+  padding: 4px 11px !important;
+}
+.calc2-quick button:hover { background: rgba(214, 172, 104, .12) !important; color: #ffd98a !important; }
+.calc2-quick button.calc2-clear { border-color: rgba(255, 138, 80, .28) !important; color: #e8956b !important; background: transparent !important; }
+.calc2-eq { color: #7d7159 !important; font-size: 11px !important; }
+
+/* Kết quả: bỏ khung, chỉ quầng sáng nhẹ */
+.price-clean .calc2-result {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: radial-gradient(120% 120% at 0% 0%, rgba(110, 231, 160, .12), transparent 70%) !important;
+  box-shadow: none !important;
+  padding: 0 0 0 22px !important;
+}
+.calc2-result-label { color: #93b7a2 !important; }
+.calc2-result-usdt { font-size: clamp(28px, 3.2vw, 38px) !important; color: #78e2a6 !important; }
+.calc2-result-usdt span { color: #a3e8bf !important; font-size: 13px !important; }
+.calc2-result-vnd { color: #8fa79a !important; }
+.calc-board.is-sell .calc2-sell,
+.price-clean .calc2-sell {
+  background: linear-gradient(180deg, #f6dc9a, #e2bc74) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  color: #2a1c08 !important;
+  height: 44px !important;
+  box-shadow: 0 10px 26px rgba(214, 172, 104, .18) !important;
+}
+.calc-board.is-buy .calc2-sell {
+  background: linear-gradient(180deg, #d7ecfb, #96c9e8) !important;
+  color: #0a1a24 !important;
+  box-shadow: 0 10px 26px rgba(124, 199, 255, .16) !important;
+}
+.calc2-pay { color: #7f8c83 !important; }
+
+@media (max-width: 860px) {
+  .price-row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    row-gap: 12px;
+    padding: 16px 18px;
+  }
+  .pr-icon { width: 44px; height: 44px; }
+  .pr-quote { gap: 18px; }
+  .pq b { font-size: 17px; }
+  .pr-actions { grid-column: 1 / -1; }
+  .pr-actions .cc-btn { flex: 1; }
+  .price-clean .calc2-body { display: flex !important; flex-direction: column; gap: 18px !important; }
+  .price-clean .calc2-step { padding: 0 !important; }
+  .price-clean .calc2-step + .calc2-step {
+    border-left: 0 !important;
+    border-top: 1px solid rgba(214, 172, 104, .12) !important;
+    padding: 18px 0 0 !important;
+  }
+  .price-clean .calc2-result {
+    padding: 18px 0 0 !important;
+    border-top: 1px solid rgba(214, 172, 104, .12) !important;
+  }
+}
+@media (max-width: 560px) {
+  .price-clean .market-toolbar { padding: 14px 16px 0 !important; }
+  .server-line { padding: 8px 16px 14px; }
+  .price-note { padding: 12px 16px; }
+  .price-clean .calc-hint { margin: 0 16px 16px; }
+  .price-clean .calc-board { margin: 0 16px 16px; }
+  .pr-quote { gap: 12px; }
+  .pq small { font-size: 8.5px; }
+}
+
+/* Tinh chỉnh màu nút cho đồng bộ bảng giá mới */
+.pr-actions .cc-btn-sell {
+  background: linear-gradient(180deg, #f6dd9d, #dcb367 60%, #c49a4e) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  color: #2a1c08 !important;
+  box-shadow: 0 8px 22px rgba(214, 172, 104, .18) !important;
+  letter-spacing: .07em;
+}
+.pr-actions .cc-btn-sell:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(214, 172, 104, .3) !important;
+}
+.pr-actions .cc-btn-buy {
+  border: 1px solid rgba(158, 205, 240, .35) !important;
+  background: rgba(158, 205, 240, .07) !important;
+  border-radius: 8px !important;
+  color: #a9cfe8 !important;
+  letter-spacing: .07em;
+}
+.pr-actions .cc-btn-buy:hover {
+  background: rgba(158, 205, 240, .15) !important;
+  border-color: rgba(158, 205, 240, .6) !important;
+  color: #d8ecf8 !important;
+}
+.pq-sell b { color: #ecc982 !important; }
+
+/* Kết quả: bỏ hẳn nền khối, chỉ còn số tiền */
+.price-clean .calc2-result {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.price-clean .calc-board.is-buy .calc2-result { background: none !important; border: 0 !important; }
+.price-clean .calc-board.is-buy .calc2-result-label { color: #9cc6e2 !important; }
+.price-clean .calc-board.is-buy .calc2-result-usdt { color: #8fcdf5 !important; }
+.price-clean .calc-board.is-buy .calc2-result-usdt span { color: #b6dcf5 !important; }
+.price-clean .calc-board.is-buy .calc2-result-vnd { color: #8ba3b2 !important; }
+.price-clean .calc-board.is-buy .calc2-step-label em { background: linear-gradient(180deg, #cfe8fa, #96c9e8) !important; color: #0a1a24 !important; }
+.price-clean .calc-board.is-buy .calc2-amount input:focus {
+  border-color: #8fcdf5 !important;
+  box-shadow: 0 0 0 3px rgba(143, 205, 245, .14) !important;
+}
+.price-clean .calc-board.is-buy .calc2-cur.selected {
+  border-color: rgba(143, 205, 245, .5) !important;
+  background: rgba(143, 205, 245, .1) !important;
+}
+.price-clean .calc-board.is-buy .calc2-cur-name small { color: #8fc3e0 !important; }
+.price-clean .calc-board.is-buy .calc2-cur-check { background: #8fcdf5 !important; color: #0a1a24 !important; }
+.price-clean .calc-board.is-buy .calc2-amount-unit { color: #9ecdf0 !important; }

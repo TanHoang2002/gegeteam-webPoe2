@@ -1,0 +1,337 @@
+/* ============================================================
+   TÔNG TRUNG TÍNH + ĐIỂM NHẤN CAM NHÀ CÁO (GEGE TEAM)
+   Chữ trắng, nền than đen chuẩn, khung mảnh có hơi ấm cam cáo
+   ============================================================ */
+
+:root {
+  --n-line: rgba(255, 255, 255, 0.09);
+  --n-line-strong: rgba(255, 255, 255, 0.16);
+  --n-surface: #121215;
+  --n-surface-2: #17171b;
+  --n-surface-3: #0c0c0f;
+  --n-text: #ffffff;
+  --n-text-2: #a6a6b0;
+  --n-text-3: #83838d;
+  --n-fox: #f97316;
+  --n-fox-soft: #fb923c;
+  --n-fox-border: rgba(249, 115, 22, 0.35);
+  --n-gold: #f5b963;
+  --n-buy: #9ecdf0;
+  --n-green: #6ee7a0;
+}
+
+/* ---------- Nền trang ---------- */
+body,
+:root {
+  background: #0a0a0c !important;
+  color: #f2f2f5;
+}
+.app-shell {
+  background:
+    radial-gradient(900px 560px at 50% -160px, rgba(249, 115, 22, 0.09), transparent 70%),
+    radial-gradient(640px 520px at 96% 460px, rgba(249, 115, 22, 0.06), transparent 72%),
+    linear-gradient(180deg, #0a0a0c 0, #0d0d10 38%, #101013 72%, #121215 100%) !important;
+}
+.app-shell::before {
+  background: radial-gradient(circle at 18% 38%, rgba(249, 115, 22, 0.045), transparent 30%) !important;
+}
+.ambient-one { background: #4a2410 !important; opacity: 0.16 !important; }
+.ambient-two { background: #3d3d47 !important; opacity: 0.1 !important; }
+
+/* ---------- Header / chữ ---------- */
+.site-header { border-bottom-color: var(--n-line) !important; }
+.brand small { color: var(--n-fox-soft) !important; }
+h1,
+h2,
+.section-heading h2,
+.support-section h2,
+.bw-hero h2,
+.bw-detail-title,
+.kg-info h3 { color: var(--n-text) !important; }
+.eyebrow, .eyebrow-orange { color: var(--n-fox-soft) !important; }
+.hero-copy > p { color: #b9b9c2 !important; border-left-color: var(--n-fox-border) !important; }
+.section-heading > div > p { color: #c4c4cf; }
+.main-nav { color: #9b9ba6; }
+.main-nav a:hover,
+.main-nav a.active { color: #ffffff; text-shadow: none !important; }
+.nav-gliding-glow-bar {
+  background: var(--n-fox) !important;
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.7) !important;
+}
+.site-footer {
+  border-top: 1px solid var(--n-line) !important;
+  border-image: none !important;
+  color: var(--n-text-3) !important;
+}
+
+/* ---------- Khối nội dung: khung xám mảnh + điểm nhấn cam mảnh ở mép trên ---------- */
+.market-panel,
+.feature-strip,
+.unified-booster-section {
+  border: 1px solid var(--n-line) !important;
+  border-image: none !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
+  background: var(--n-surface) !important;
+}
+.pricing-section::before,
+.community-section::before {
+  background: url("./assets/rune-mark.svg") center / 52px 26px no-repeat,
+    linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.38) 25%, transparent 50%, rgba(249, 115, 22, 0.38) 75%, transparent) center / 100% 1px no-repeat !important;
+}
+
+/* ---------- Bảng giá ---------- */
+.price-clean {
+  background:
+    radial-gradient(640px 220px at 14% 0%, rgba(249, 115, 22, 0.08), transparent 72%),
+    var(--n-surface) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-top: 1px solid rgba(249, 115, 22, 0.35) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(249, 115, 22, 0.04) !important;
+  overflow: hidden;
+}
+.price-clean .game-select-toggle svg { color: var(--n-fox-soft); }
+.price-clean .game-select-toggle small { color: var(--n-text-3) !important; }
+.price-clean .game-select-toggle b { color: #ffffff !important; }
+.price-clean .refresh-button {
+  border: 1px solid var(--n-line-strong) !important;
+  background: transparent !important;
+  color: #d9d9e0 !important;
+}
+.price-clean .refresh-button:hover {
+  background: rgba(249, 115, 22, 0.1) !important;
+  border-color: var(--n-fox-border) !important;
+  color: #ffffff !important;
+}
+.server-pill { color: var(--n-text-2) !important; }
+.server-pill b { color: #ffffff !important; }
+.server-pill i { color: #5a5a64 !important; }
+.server-line > small { color: var(--n-text-3) !important; }
+
+/* ---------- Mỗi dòng currency (Divine / Mirror) + phần sổ xuống ---------- */
+.price-list { border-top: 1px solid var(--n-line) !important; }
+.price-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition: background 0.2s ease;
+}
+.price-item.is-open {
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.06), rgba(255, 255, 255, 0.015) 140px);
+  border-bottom-color: rgba(249, 115, 22, 0.28);
+}
+
+button.price-row {
+  width: 100%;
+  border: 0;
+  border-bottom: 0 !important;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.price-row:hover { background: rgba(249, 115, 22, 0.05) !important; }
+.price-row.is-active {
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.12), transparent 72%) !important;
+  box-shadow: inset 3px 0 0 var(--n-fox) !important;
+}
+.pr-name b { color: #ffffff !important; }
+.pr-name small { color: var(--n-text-3) !important; }
+.pq small { color: var(--n-text-3) !important; }
+.pq-sell b { color: #ffffff !important; }
+.pq-buy b { color: var(--n-buy) !important; }
+
+/* Mũi tên gợi ý sổ xuống ở cuối mỗi dòng (thay cho 2 nút BÁN/MUA) */
+.pr-caret {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--n-line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: #d6d6de;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+.price-row:hover .pr-caret {
+  border-color: var(--n-fox-border);
+  background: rgba(249, 115, 22, 0.12);
+  color: #ffffff;
+}
+.price-row.is-active .pr-caret {
+  border-color: var(--n-fox);
+  background: rgba(249, 115, 22, 0.18);
+  color: #ffb37a;
+}
+.pr-caret svg { transition: transform 0.22s ease; color: var(--n-fox-soft); }
+.price-row.is-active .pr-caret svg { transform: rotate(180deg); }
+
+/* ---------- Khung sổ trực tiếp ngay dưới dòng đang chọn ---------- */
+.price-drawer {
+  padding: 18px 22px 22px;
+  border-top: 1px dashed rgba(249, 115, 22, 0.25);
+  box-shadow: inset 3px 0 0 var(--n-fox);
+  animation: calc-fade 0.24s ease both;
+}
+.price-drawer.is-buy {
+  border-top-color: rgba(158, 205, 240, 0.28);
+  box-shadow: inset 3px 0 0 var(--n-buy);
+}
+.pd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.pd-top-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #d2d2dc;
+}
+.pd-top-left svg { color: var(--n-fox-soft); }
+.price-drawer.is-buy .pd-top-left svg { color: var(--n-buy); }
+
+.pd-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+.pd-grid .calc2-step {
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+  gap: 10px !important;
+}
+.pd-grid .calc2-result {
+  border: 0 !important;
+  border-left: 1px solid var(--n-line) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 0 0 24px !important;
+}
+
+.price-note { color: var(--n-text-3) !important; }
+.price-note a { color: var(--n-fox-soft) !important; }
+.price-note a:hover { color: #ffffff !important; }
+.price-clean .calc-hint {
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #a6a6b0 !important;
+}
+.price-clean .calc-hint svg { color: var(--n-fox-soft); }
+
+/* ---------- Công tắc BÁN / MUA & các ô bên trong ---------- */
+.calc2-modes {
+  background: var(--n-surface-3) !important;
+  border: 1px solid rgba(249, 115, 22, 0.3) !important;
+  border-radius: 999px !important;
+  padding: 3px !important;
+}
+.price-drawer.is-buy .calc2-modes { border-color: rgba(158, 205, 240, 0.35) !important; }
+.calc2-mode {
+  color: var(--n-text-2) !important;
+  border-radius: 999px !important;
+  padding: 7px 16px !important;
+  font-size: 11.5px !important;
+}
+.calc2-mode:hover { color: #ffffff !important; }
+.calc2-mode.active {
+  background: linear-gradient(135deg, #fb923c, #ea580c) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35) !important;
+}
+.price-drawer.is-buy .calc2-mode.active {
+  background: var(--n-buy) !important;
+  color: #0a1620 !important;
+  box-shadow: none !important;
+}
+
+.calc2-step-label { color: var(--n-text-2) !important; }
+.calc2-step-label em,
+.calc2-result-label em {
+  background: var(--n-fox) !important;
+  color: #ffffff !important;
+}
+.price-drawer.is-buy .calc2-step-label em,
+.price-drawer.is-buy .calc2-result-label em {
+  background: var(--n-buy) !important;
+  color: #0a1620 !important;
+}
+
+.calc2-amount input {
+  background: var(--n-surface-3) !important;
+  border: 1px solid var(--n-line-strong) !important;
+  color: #ffffff !important;
+}
+.calc2-amount input:focus {
+  border-color: var(--n-fox-soft) !important;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16) !important;
+}
+.price-drawer.is-buy .calc2-amount input:focus {
+  border-color: var(--n-buy) !important;
+  box-shadow: 0 0 0 3px rgba(158, 205, 240, 0.16) !important;
+}
+.calc2-amount-unit { color: var(--n-fox-soft) !important; }
+.price-drawer.is-buy .calc2-amount-unit { color: var(--n-buy) !important; }
+
+.calc2-quick button {
+  border: 1px solid var(--n-line) !important;
+  color: #d4d4dc !important;
+  background: transparent !important;
+}
+.calc2-quick button:hover {
+  border-color: var(--n-fox-border) !important;
+  background: rgba(249, 115, 22, 0.12) !important;
+  color: #ffffff !important;
+}
+.calc2-quick button.calc2-clear { border-color: rgba(249, 115, 22, 0.25) !important; color: var(--n-fox-soft) !important; }
+.calc2-eq { color: var(--n-text-3) !important; }
+
+.calc2-result-label { color: var(--n-text-2) !important; }
+.calc2-result-usdt { color: var(--n-green) !important; }
+.calc2-result-usdt span { color: #a6e9c1 !important; }
+.price-drawer.is-buy .calc2-result-usdt { color: var(--n-buy) !important; }
+.price-drawer.is-buy .calc2-result-usdt span { color: #c7e4f8 !important; }
+.calc2-result-vnd { color: var(--n-text-3) !important; }
+
+.calc2-sell,
+.price-clean .calc2-sell {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 55%, #ea580c 100%) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 24px rgba(234, 88, 12, 0.3) !important;
+}
+.calc2-sell:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.price-drawer.is-buy .calc2-sell {
+  background: var(--n-buy) !important;
+  color: #0a1620 !important;
+  box-shadow: 0 10px 24px rgba(158, 205, 240, 0.2) !important;
+}
+.calc2-pay { color: var(--n-text-3) !important; }
+
+@media (max-width: 820px) {
+  .pd-grid { grid-template-columns: 1fr; gap: 18px; }
+  .pd-grid .calc2-result {
+    border-left: 0 !important;
+    border-top: 1px solid var(--n-line) !important;
+    padding: 16px 0 0 !important;
+  }
+}
+@media (max-width: 560px) {
+  .price-drawer { padding: 14px 16px 18px; }
+  .pr-caret-label { display: none; }
+  .pr-caret { padding: 7px 9px; }
+}

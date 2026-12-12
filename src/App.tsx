@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Calculator,
-  Clock3,
+  ChevronDown,
   Gamepad2,
   Menu,
   RefreshCw,
@@ -65,21 +65,19 @@ function App() {
 
   const [guidePrefill, setGuidePrefill] = useState<GuidePrefill>({ league: LEAGUES[0].code, currency: 'divine', amount: 0, n: 0 });
 
-  // Bấm BÁN / MUA ở ô currency → mở bảng tính tương ứng
-  const openTrade = (cur: CurrencyId, mode: 'sell' | 'buy') => {
+  // Bấm vào dòng Divine hoặc Mirror → sổ xuống ngay dưới dòng đó
+  const toggleRow = (cur: CurrencyId) => {
+    setCalcLeague(activeLeague);
+    setCalcCurrency(cur);
+    setTrade((prev) => (prev?.cur === cur ? null : { cur, mode: prev?.mode || 'sell' }));
+  };
+
+  // Chọn BÁN / MUA bên trong phần sổ xuống
+  const setTradeMode = (cur: CurrencyId, mode: 'sell' | 'buy') => {
     setCalcLeague(activeLeague);
     setCalcCurrency(cur);
     setTrade({ cur, mode });
   };
-
-  // Cuộn tới bảng tính sau khi nó được render
-  useEffect(() => {
-    if (!trade) return;
-    const id = window.setTimeout(() => {
-      document.getElementById('calc-widget')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 60);
-    return () => window.clearTimeout(id);
-  }, [trade]);
 
   const mirrorInDivine = useMemo(() => Math.round(league.mirror / league.divine), [league]);
 
@@ -257,37 +255,160 @@ function App() {
               <small>{t.pricing.serverNote}</small>
             </div>
 
-            {/* Bảng giá gọn: 1 khối, 2 dòng currency */}
+            {/* Bảng giá gọn: bấm trực tiếp vào Divine hoặc Mirror để sổ bảng tính ngay dưới dòng đó */}
             <div className="price-list">
               {CURRENCIES.map((cur) => {
                 const rate = rateOf(league, cur.id);
                 const buy = buyRateOf(league, cur.id);
                 const isActive = trade?.cur === cur.id;
+                const curUnit = cur.unit[lang];
+                const curRate = isBuyMode ? buy : rate;
+                const totalUsdt = numericCalcAmount * curRate;
+                const totalVnd = Math.round(totalUsdt * USDT_VND);
+                const quickList = cur.id === 'mirror' ? [1, 2, 5, 10] : [100, 500, 1000, 5000, 10000];
                 return (
-                  <div key={cur.id} className={`price-row ${isActive ? 'is-active' : ''}`}>
-                    <img src={cur.icon} alt="" className="pr-icon" />
-                    <div className="pr-name">
-                      <b>{cur.name[lang]}</b>
-                      <small>{t.pricing.perUnit} {cur.unit[lang]}</small>
-                    </div>
-                    <div className="pr-quote">
-                      <span className="pq pq-sell">
-                        <small>{t.pricing.rateSellShort}</small>
-                        <b>{fmtRate(rate)}</b>
+                  <div key={cur.id} className={`price-item ${isActive ? 'is-open' : ''}`}>
+                    <button
+                      type="button"
+                      className={`price-row ${isActive ? 'is-active' : ''}`}
+                      onClick={() => toggleRow(cur.id)}
+                      aria-expanded={isActive}
+                    >
+                      <img src={cur.icon} alt="" className="pr-icon" />
+                      <div className="pr-name">
+                        <b>{cur.name[lang]}</b>
+                        <small>{t.pricing.perUnit} {curUnit}</small>
+                      </div>
+                      <div className="pr-quote">
+                        <span className="pq pq-sell">
+                          <small>{t.pricing.rateSellShort}</small>
+                          <b>{fmtRate(rate)}</b>
+                        </span>
+                        <span className="pq pq-buy">
+                          <small>{t.pricing.rateBuyShort}</small>
+                          <b>{fmtRate(buy)}</b>
+                        </span>
+                      </div>
+                      <span className="pr-caret" aria-hidden="true">
+                        <span className="pr-caret-label">
+                          {isActive
+                            ? lang === 'vi' ? 'Thu gọn' : 'Close'
+                            : lang === 'vi' ? 'Chọn' : 'Select'}
+                        </span>
+                        <ChevronDown size={18} />
                       </span>
-                      <span className="pq pq-buy">
-                        <small>{t.pricing.rateBuyShort}</small>
-                        <b>{fmtRate(buy)}</b>
-                      </span>
-                    </div>
-                    <div className="pr-actions">
-                      <button type="button" className="cc-btn cc-btn-sell" onClick={() => openTrade(cur.id, 'sell')}>
-                        {t.pricing.sellBtn} <ArrowRight size={14} />
-                      </button>
-                      <button type="button" className="cc-btn cc-btn-buy" onClick={() => openTrade(cur.id, 'buy')}>
-                        {t.pricing.buyBtn}
-                      </button>
-                    </div>
+                    </button>
+
+                    {isActive && (
+                      <div
+                        className={`price-drawer ${isBuyMode ? 'is-buy' : 'is-sell'}`}
+                        id="calc-widget"
+                      >
+                        <div className="pd-top">
+                          <div className="pd-top-left">
+                            <Calculator size={17} />
+                            <span>
+                              {lang === 'vi'
+                                ? 'Chọn BÁN hoặc MUA rồi nhập số lượng'
+                                : 'Choose SELL or BUY, then enter the amount'}
+                            </span>
+                          </div>
+                          <div className="calc2-modes">
+                            <button
+                              type="button"
+                              className={`calc2-mode ${!isBuyMode ? 'active' : ''}`}
+                              onClick={() => setTradeMode(cur.id, 'sell')}
+                            >
+                              {t.pricing.modeSell} · {fmtRate(rate)}
+                            </button>
+                            <button
+                              type="button"
+                              className={`calc2-mode ${isBuyMode ? 'active' : ''}`}
+                              onClick={() => setTradeMode(cur.id, 'buy')}
+                            >
+                              {t.pricing.modeBuy} · {fmtRate(buy)}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="pd-grid">
+                          <div className="calc2-step">
+                            <div className="calc2-step-label">
+                              <em>1</em> {isBuyMode ? t.calculator.stepAmountBuy : t.calculator.stepAmount}
+                            </div>
+                            <div className="calc2-amount">
+                              <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                inputMode="decimal"
+                                placeholder={t.calculator.amountPlaceholder}
+                                value={calcAmount}
+                                onFocus={(e) => e.target.select()}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  if (val === '') {
+                                    setCalcAmount('');
+                                  } else {
+                                    const parsed = parseFloat(val);
+                                    setCalcAmount(isNaN(parsed) ? '' : Math.max(0, parsed));
+                                  }
+                                }}
+                              />
+                              <span className="calc2-amount-unit">{curUnit}</span>
+                            </div>
+                            <div className="calc2-quick">
+                              {quickList.map((n) => (
+                                <button key={n} type="button" onClick={() => setCalcAmount(n)}>
+                                  {n.toLocaleString('vi-VN')}
+                                </button>
+                              ))}
+                              <button type="button" className="calc2-clear" onClick={() => setCalcAmount(0)}>
+                                {t.calculator.clear}
+                              </button>
+                            </div>
+                            <div className="calc2-eq">
+                              {numericCalcAmount.toLocaleString('vi-VN')} {curUnit} × {fmtRate(curRate)}
+                            </div>
+                          </div>
+
+                          <div className="calc2-result">
+                            <div className="calc2-result-label">
+                              <em>2</em> {isBuyMode ? t.calculator.stepPay : t.calculator.stepResult}
+                            </div>
+                            <div className="calc2-result-usdt">
+                              {totalUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              <span> USDT</span>
+                            </div>
+                            <div className="calc2-result-vnd">≈ {totalVnd.toLocaleString('vi-VN')} đ</div>
+                            {isBuyMode ? (
+                              <a href={DISCORD} target="_blank" rel="noopener noreferrer" className="calc2-sell">
+                                {t.calculator.buyNow} <ArrowRight size={16} />
+                              </a>
+                            ) : (
+                              <a
+                                href="#currency-guide"
+                                className="calc2-sell"
+                                onClick={() =>
+                                  setGuidePrefill((p) => ({
+                                    league: calcLeague,
+                                    currency: cur.id,
+                                    amount: numericCalcAmount,
+                                    n: p.n + 1,
+                                  }))
+                                }
+                              >
+                                {t.calculator.sellNow} <ArrowRight size={16} />
+                              </a>
+                            )}
+                            <div className="calc2-pay">
+                              <img src="./usdt-icon.svg" alt="USDT" />
+                              {isBuyMode ? t.calculator.buyPayNote : t.calculator.payoutNote}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -303,166 +424,14 @@ function App() {
               </a>
             </div>
 
-            {/* Chưa chọn BÁN/MUA → chỉ hiện gợi ý */}
             {!trade && (
               <div className="calc-hint" aria-live="polite">
-                <Calculator size={17} color="#e6bd76" />
-                <span>{t.calculator.hintPick}</span>
-              </div>
-            )}
-
-            {/* BẢNG TÍNH — chỉ hiện sau khi bấm BÁN hoặc MUA */}
-            {trade && (
-              <div className={`quick-calculator-card calc-board ${isBuyMode ? 'is-buy' : 'is-sell'}`} id="calc-widget">
-                <div className="calc2-head">
-                  <div className="calc2-head-left">
-                    <Calculator size={18} color={isBuyMode ? '#8fcdf5' : '#e6bd76'} />
-                    <div>
-                      <div className="calc2-title">
-                        {isBuyMode ? t.calculator.buyBoardTitle : t.calculator.boardTitle}
-                        <span className="calc2-title-cur"> · {CURRENCIES.find((c) => c.id === trade.cur)!.name[lang]}</span>
-                      </div>
-                      <div className="calc2-sub">
-                        {isBuyMode ? t.calculator.buyBoardSub : t.calculator.boardSub}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="calc2-head-right">
-                    <div className="calc2-modes">
-                      <button
-                        type="button"
-                        className={`calc2-mode ${!isBuyMode ? 'active' : ''}`}
-                        onClick={() => setTrade({ cur: calcCurrency, mode: 'sell' })}
-                      >
-                        {t.pricing.modeSell}
-                      </button>
-                      <button
-                        type="button"
-                        className={`calc2-mode ${isBuyMode ? 'active' : ''}`}
-                        onClick={() => setTrade({ cur: calcCurrency, mode: 'buy' })}
-                      >
-                        {t.pricing.modeBuy}
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      className="calc2-close"
-                      aria-label={t.calculator.close}
-                      title={t.calculator.close}
-                      onClick={() => setTrade(null)}
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="calc2-body">
-                  <div className="calc2-step">
-                    <div className="calc2-step-label">
-                      <em>1</em> {isBuyMode ? t.calculator.stepCurrencyBuy : t.calculator.stepCurrency}
-                    </div>
-                    <div className="calc2-cur-grid">
-                      {CURRENCIES.map((cur) => {
-                        const active = calcCurrency === cur.id;
-                        const curRate = isBuyMode ? buyRateOf(calcLeagueData, cur.id) : rateOf(calcLeagueData, cur.id);
-                        return (
-                          <button
-                            key={cur.id}
-                            type="button"
-                            className={`calc2-cur ${active ? 'selected' : ''}`}
-                            onClick={() => {
-                              setCalcCurrency(cur.id);
-                              setTrade({ cur: cur.id, mode: trade.mode });
-                            }}
-                          >
-                            <img src={cur.icon} alt="" />
-                            <span className="calc2-cur-name">
-                              <b>{cur.name[lang]}</b>
-                              <small>{fmtRate(curRate)} / 1 {cur.unit[lang]}</small>
-                            </span>
-                            <span className="calc2-cur-check">{active ? '✓' : ''}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="calc2-step">
-                    <div className="calc2-step-label">
-                      <em>2</em> {isBuyMode ? t.calculator.stepAmountBuy : t.calculator.stepAmount}
-                    </div>
-                    <div className="calc2-amount">
-                      <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        inputMode="decimal"
-                        placeholder={t.calculator.amountPlaceholder}
-                        value={calcAmount}
-                        onFocus={(e) => e.target.select()}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === '') {
-                            setCalcAmount('');
-                          } else {
-                            const parsed = parseFloat(val);
-                            setCalcAmount(isNaN(parsed) ? '' : Math.max(0, parsed));
-                          }
-                        }}
-                      />
-                      <span className="calc2-amount-unit">{calcUnit}</span>
-                    </div>
-                    <div className="calc2-quick">
-                      {[100, 500, 1000, 5000, 10000].map((n) => (
-                        <button key={n} type="button" onClick={() => setCalcAmount(n)}>
-                          {n.toLocaleString('vi-VN')}
-                        </button>
-                      ))}
-                      <button type="button" className="calc2-clear" onClick={() => setCalcAmount(0)}>
-                        {t.calculator.clear}
-                      </button>
-                    </div>
-                    <div className="calc2-eq">
-                      {numericCalcAmount.toLocaleString('vi-VN')} {calcUnit} × {fmtRate(calcRate)}
-                    </div>
-                  </div>
-
-                  <div className="calc2-result">
-                    <div className="calc2-result-label">
-                      <em>3</em> {isBuyMode ? t.calculator.stepPay : t.calculator.stepResult}
-                    </div>
-                    <div className="calc2-result-usdt">
-                      {calcTotalUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      <span> USDT</span>
-                    </div>
-                    <div className="calc2-result-vnd">≈ {calcTotalVnd.toLocaleString('vi-VN')} đ</div>
-                    {isBuyMode ? (
-                      <a href={DISCORD} target="_blank" rel="noopener noreferrer" className="calc2-sell">
-                        {t.calculator.buyNow} <ArrowRight size={16} />
-                      </a>
-                    ) : (
-                      <a
-                        href="#currency-guide"
-                        className="calc2-sell"
-                        onClick={() =>
-                          setGuidePrefill((p) => ({
-                            league: calcLeague,
-                            currency: calcCurrency,
-                            amount: numericCalcAmount,
-                            n: p.n + 1,
-                          }))
-                        }
-                      >
-                        {t.calculator.sellNow} <ArrowRight size={16} />
-                      </a>
-                    )}
-                    <div className="calc2-pay">
-                      <img src="./usdt-icon.svg" alt="USDT" />
-                      {isBuyMode ? t.calculator.buyPayNote : t.calculator.payoutNote}
-                    </div>
-                  </div>
-                </div>
+                <Calculator size={17} />
+                <span>
+                  {lang === 'vi'
+                    ? 'Bấm trực tiếp vào dòng Divine Orb hoặc Mirror of Kalandra ở trên để sổ bảng tính Bán / Mua.'
+                    : 'Click directly on Divine Orb or Mirror of Kalandra above to open its Sell / Buy calculator.'}
+                </span>
               </div>
             )}
           </div>

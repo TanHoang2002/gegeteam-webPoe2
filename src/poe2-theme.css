@@ -40,7 +40,7 @@ body { background: #0d0a07; }
 
 /* Tiêu đề: vàng đồng Wraeclast, chữ serif cổ */
 h1, h2, .section-heading h2, .support-section h2, .bw-hero h2, .bw-detail-title, .kg-info h3 {
-  font-family: 'Playfair Display', 'Inter Tight', serif;
+  font-family: 'Montserrat', 'Inter', sans-serif;
   letter-spacing: .01em;
 }
 h1 em, h2 em, .section-heading h2 em {
@@ -60,7 +60,7 @@ h2 { letter-spacing: 0 !important; line-height: 1.2 !important; }
 
 /* Logo chữ PATH OF EXILE II */
 .poe2-logo {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Montserrat', sans-serif;
   font-weight: 800;
   font-size: clamp(26px, 3vw, 44px);
   letter-spacing: .16em;
@@ -73,6 +73,31 @@ h2 { letter-spacing: 0 !important; line-height: 1.2 !important; }
   filter: drop-shadow(0 4px 18px rgba(232, 180, 90, .35));
 }
 .poe2-logo b { font-weight: 900; letter-spacing: .1em; }
+.poe2-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 10px -2px;
+}
+.poe2-brand-row .poe2-logo { margin: 0; }
+.poe2-season {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 180, 90, .55);
+  background: linear-gradient(180deg, rgba(232, 180, 90, .18), rgba(122, 74, 22, .24));
+  color: #ffd98a;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: clamp(10.5px, 1.15vw, 15px);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 0 12px rgba(247, 200, 104, .35);
+  box-shadow: 0 0 18px rgba(232, 180, 90, .14), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
 
 /* Nhãn máy tính không dính nhau */
 @media (min-width: 861px) {
@@ -230,8 +255,8 @@ h2 { letter-spacing: 0 !important; line-height: 1.2 !important; }
 .site-footer { border-top: 1px solid transparent; border-image: linear-gradient(90deg, transparent, rgba(255, 226, 160, 0.55) 25%, rgba(255, 122, 47, 0.5) 75%, transparent) 1; color: #8a7c64; }
 
 /* ---------- Khối boosting / hướng dẫn: bảng màu ấm thay cho xanh đêm ---------- */
-.support-section::before { background-image: url('/atlas.webp'); background-position: center 22%; }
-.support-section::after { background: linear-gradient(90deg, rgba(13, 9, 5, .88) 0%, rgba(13, 9, 5, .62) 45%, rgba(13, 9, 5, .74) 100%); }
+.support-section::before { background-image: url('/boosting-bg.jpg'); background-position: center center; background-attachment: fixed; }
+.support-section::after { background: linear-gradient(90deg, rgba(13, 9, 5, .86) 0%, rgba(13, 9, 5, .52) 45%, rgba(13, 9, 5, .66) 100%); }
 .bw {
   --bw-bg2: #14100a;
   --bw-panel: #1a140d;
@@ -254,6 +279,34 @@ h2 { letter-spacing: 0 !important; line-height: 1.2 !important; }
 .bw .kg-select option, .bw .kg-select optgroup { background: #14100a; }
 .kg-cur button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .kg-cur button img { width: 26px; height: 26px; object-fit: contain; }
+
+/* Ảnh nhân vật Skycoach (PNG nền trong suốt) cho thẻ boosting + banner chi tiết */
+.bw-art-wrap {
+  height: 190px;
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgba(249, 115, 22, .2), transparent 62%),
+    linear-gradient(150deg, #241a10, #120d08 70%) !important;
+}
+.bw-art-wrap .bw-art {
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 6px 10px 0;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .55));
+}
+.bw-art-wrap::after {
+  background: linear-gradient(180deg, rgba(20, 14, 8, 0) 64%, rgba(20, 14, 8, .86) 100%) !important;
+}
+.bw-banner {
+  background:
+    radial-gradient(120% 95% at 50% 100%, rgba(249, 115, 22, .18), transparent 64%),
+    linear-gradient(150deg, #241a10, #120d08 72%) !important;
+}
+.bw-banner .bw-art {
+  object-fit: contain !important;
+  object-position: center bottom;
+  padding: 10px 16px 24px;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .55));
+}
 @media (max-width: 960px) {
   .bw-sidebar { background: rgba(13, 9, 5, .94); }
 }
@@ -293,7 +346,7 @@ h2 { letter-spacing: 0 !important; line-height: 1.2 !important; }
 /* ---------- Phần đầu trang: nền gương Mirror phủ kín, chữ nằm vùng tối bên trái ---------- */
 .hero-section { isolation: isolate; min-height: min(calc(86vh / var(--z, 1)), 820px); }
 .hero-backdrop { position: absolute; z-index: -1; top: -80px; height: calc(100vh / var(--z, 1)); left: 50%; width: calc(100vw / var(--z, 1)); transform: translateX(-50%); overflow: hidden; pointer-events: none; }
-.hero-backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.hero-backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 78% 48%; }
 .hero-backdrop::after {
   content: ''; position: absolute; inset: 0;
   background:
@@ -306,7 +359,7 @@ h2 { letter-spacing: 0 !important; line-height: 1.2 !important; }
 }
 @media (max-width: 800px) {
   .hero-copy { width: 100%; }
-  .hero-backdrop img { object-position: 62% 70%; }
+  .hero-backdrop img { object-position: 72% 42%; }
   .hero-backdrop::after { background: linear-gradient(180deg, rgba(13, 9, 5, .4) 0%, rgba(13, 9, 5, .72) 45%, rgba(13, 9, 5, .95) 75%, #0d0a07 100%); }
 }
 
@@ -391,7 +444,7 @@ section[id] { scroll-margin-top: 14px; }
 }
 .calc2-head-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .calc2-title {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: 21px;
   font-weight: 800;
   color: #ffd98a;

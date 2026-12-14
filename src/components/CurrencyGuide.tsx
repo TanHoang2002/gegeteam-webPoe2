@@ -1,65 +1,127 @@
 import React, { useEffect, useState } from 'react';
 import './booster-wow.css';
-import { CURRENCIES, CurrencyId, DISCORD, LEAGUES, Lang, USDT_VND, fmtRate, fmtUsdt, fmtVnd, rateOf } from '../data';
+import { CURRENCIES, CurrencyId, DISCORD, LEAGUES, Lang, USDT_VND, fmtRate, fmtUsdt, fmtVnd, fmtVndK, rateOf } from '../data';
 
-/* Hướng dẫn bán Divine / Mirror ở cuối trang: phiếu bán (tự tính USDT) + khung tóm tắt gửi qua Discord,
-   bên dưới là khối thông tin: dành cho ai, cách làm, vì sao chọn, hỏi đáp. Thanh toán 100% USDT. */
+/* Hướng dẫn mua / bán Divine - Mirror ở cuối trang: phiếu gọn (chọn currency, số lượng, ghi chú),
+   mạng USDT cố định BSC (BEP20); gửi phiếu qua Discord để admin GeGe Team xác nhận rồi trade. */
 
 export interface GuidePrefill { league: string; currency: CurrencyId; amount: number; n: number }
 
 const T = {
   vi: {
-    eyebrow: 'Hướng dẫn bán currency', title: 'Bán Divine & Mirror lấy USDT',
-    lede: 'Điền phiếu bên dưới: chọn Divine hoặc Mirror, league và số lượng, trang sẽ tự tính số USDT theo rate hiện tại. Xong bấm sao chép phiếu rồi nhắn cho admin trên Discord để chốt rate và trade trong game.',
-    form: 'Phiếu bán currency', currency: 'Loại muốn bán', league: 'League', amount: 'Số lượng muốn bán',
-    network: 'Nhận USDT qua mạng', char: 'Tên nhân vật trong game', charPh: 'Nhân vật sẽ trade với team',
-    contact: 'Discord của bạn', contactPh: 'Tên Discord để admin liên hệ lại', notes: 'Ghi chú (không bắt buộc)', notesPh: 'Giờ có thể trade, chia nhiều lần, điều cần lưu ý...',
-    sum: 'Tóm tắt phiếu bán', rate: 'Rate thu mua', receive: 'Bạn nhận được', empty: 'Nhập số lượng để xem số USDT.',
-    rateLive: 'Rate thay đổi theo thị trường và được admin xác nhận lại trên Discord trước khi trade.',
-    pay: 'Thanh toán 100% bằng USDT. Địa chỉ ví chỉ gửi trong Discord sau khi chốt; trang web không thu thông tin hay nhận tiền.',
-    copy: 'Sao chép phiếu bán', discord: 'Nhắn Discord để bán', copied: 'Đã sao chép! Dán vào Discord để gửi admin.', copyFail: 'Không sao chép được, hãy bôi đen và sao chép thủ công.',
-    head: 'GeGe Team — phiếu bán Divine / Mirror (POE 2)', total: 'Số USDT', brandSub: 'POE 2 · Thu mua currency',
-    whoT: 'Dịch vụ này dành cho ai?', whoP: 'Dù bạn farm currency mỗi ngày hay chỉ dư một ít, team đều thu mua:',
-    who: ['Người chơi dư Divine / Mirror muốn đổi ra USDT', 'Người farm currency hằng ngày cần chỗ thu mua ổn định', 'Người chơi ở league mùa, Standard và Hardcore', 'Người muốn nhận tiền bằng USDT thay vì VNĐ', 'Người có lượng lớn muốn chia nhiều lần trade', 'Người muốn biết trước số tiền trước khi trade'],
-    howT: 'Cách bán currency',
-    steps: [['Điền phiếu', 'Chọn Divine hoặc Mirror, league, số lượng và mạng USDT ở phiếu phía trên.'], ['Nhắn Discord', 'Bấm sao chép phiếu rồi dán vào Discord gửi admin GeGe Team.'], ['Chốt rate & trade', 'Admin xác nhận rate hiện tại và mời nhân vật của bạn trade trong game.'], ['Nhận USDT', 'Trade xong team chuyển USDT đúng số đã chốt qua TRC20 / BEP20.']],
+    eyebrow: 'Hướng dẫn mua & bán',
+    title: 'Mua bán Divine & Mirror bằng USDT',
+    lede: 'Chọn Divine hoặc Mirror, nhập số lượng rồi ghi chú nếu cần — mạng USDT bắt buộc là BSC (BEP20). Xong bấm sao chép phiếu rồi gửi admin GeGe Team trên Discord; admin xác nhận và tiến hành giao dịch trade trong game.',
+    form: 'Phiếu mua / bán currency',
+    currency: 'Chọn Divine hoặc Mirror',
+    amount: 'Số lượng',
+    networkLabel: 'Mạng USDT',
+    networkFixed: 'BSC (BEP20) — bắt buộc',
+    notes: 'Ghi chú',
+    notesPh: 'Ghi chú thêm: giờ trade, chia nhỏ số lượng, điều cần lưu ý...',
+    sum: 'Tóm tắt phiếu',
+    rate: 'Rate',
+    receive: 'Thành tiền',
+    empty: 'Nhập số lượng để xem số tiền.',
+    rateLive: 'Rate hiển thị là rate hiện tại. Sau khi gửi phiếu, admin GeGe Team sẽ xác nhận và tiến hành giao dịch trade — không cần chốt rate nữa.',
+    pay: 'Thanh toán 100% bằng USDT qua mạng BSC (BEP20) — mạng bắt buộc. Địa chỉ ví chỉ gửi trong Discord sau khi admin xác nhận; trang web không thu thông tin hay nhận tiền.',
+    copy: 'Sao chép phiếu',
+    discord: 'Gửi phiếu qua Discord',
+    copied: 'Đã sao chép! Dán vào Discord để gửi admin GeGe Team.',
+    copyFail: 'Không sao chép được, hãy bôi đen và sao chép thủ công.',
+    head: 'GeGe Team — Phiếu mua/bán Divine / Mirror (POE 2)',
+    total: 'Thành tiền',
+    brandSub: 'POE 2 · Mua bán USDT (BSC/BEP20)',
+    whoT: 'Dịch vụ này dành cho ai?',
+    whoP: 'Dù bạn muốn bán Divine / Mirror hay cần mua thêm, team đều hỗ trợ:',
+    who: [
+      'Người chơi dư Divine / Mirror muốn bán lấy USDT',
+      'Người cần mua Divine / Mirror để chơi tiếp',
+      'Người farm currency hằng ngày cần chỗ giao dịch ổn định',
+      'Người muốn thanh toán bằng USDT thay vì VNĐ',
+      'Người có lượng lớn muốn chia nhiều lần trade',
+      'Người muốn biết trước số tiền trước khi giao dịch',
+    ],
+    howT: 'Cách mua / bán',
+    steps: [
+      ['Điền phiếu', 'Chọn Divine hoặc Mirror, nhập số lượng rồi ghi chú nếu cần. Mạng USDT bắt buộc là BSC (BEP20).'],
+      ['Nhắn Discord', 'Bấm sao chép phiếu rồi dán vào Discord gửi admin GeGe Team.'],
+      ['Chờ admin xác nhận & trade', 'Chờ admin xác nhận rồi tiến hành giao dịch trade trong game — không chốt rate nữa.'],
+      ['Nhận / chuyển USDT', 'Người bán nhận USDT từ admin GeGe Team; người mua chuyển USDT cho GeGe Team qua mạng BSC (BEP20).'],
+    ],
     trustT: 'Vì sao chọn GeGe Team',
-    trust: [['Rate công khai', 'Bảng rate Divine / Mirror theo league ở trên được cập nhật liên tục, bạn biết trước mình nhận bao nhiêu.'], ['Chốt rõ trước khi trade', 'Rate, số lượng và số USDT được xác nhận trên Discord trước khi trade. Không làm kiểu đoán chừng.'], ['Thanh toán bằng USDT', 'Một loại tiền duy nhất, không lo chênh tỷ giá. Nhận qua TRC20 hoặc BEP20, tùy bạn chọn.'], ['Người thật hỗ trợ', 'Bạn trao đổi trực tiếp với admin trên Discord trước, trong và sau khi trade.']],
+    trust: [
+      ['Rate công khai', 'Bảng rate Divine / Mirror ở trên được cập nhật liên tục, bạn biết trước số tiền nhận hoặc cần trả.'],
+      ['Admin xác nhận trước khi giao dịch', 'Gửi phiếu qua Discord, admin xác nhận và hướng dẫn trade trong game. Không cần chốt rate lại.'],
+      ['Thanh toán bằng USDT', 'Một loại tiền duy nhất, mạng BSC (BEP20) bắt buộc, không lo chênh tỷ giá.'],
+      ['Người thật hỗ trợ', 'Bạn trao đổi trực tiếp với admin trên Discord trước, trong và sau khi giao dịch.'],
+    ],
     faqT: 'Hỏi đáp',
     faq: [
-      ['Rate thu mua tính thế nào?', 'Rate là số USDT trả cho 1 Divine Orb hoặc 1 Mirror of Kalandra, theo từng league. Số USDT = số lượng × rate. Rate thay đổi theo thị trường và được xác nhận lại khi bạn nhắn Discord.'],
-      ['Tôi nhận tiền bằng gì?', 'Chỉ bằng USDT (TRC20 hoặc BEP20). Sau khi chốt rate, bạn gửi địa chỉ ví cho admin trong Discord. Trang web không nhận tiền hay thông tin ví.'],
-      ['Khi nào tôi nhận được tiền?', 'Ngay sau khi team xác nhận đã nhận đủ số Divine / Mirror như phiếu đã chốt, USDT được chuyển theo mạng bạn chọn.'],
-      ['League của tôi không có trong danh sách thì sao?', 'Cứ nhắn Discord cho team — league khác vẫn thu mua được, admin sẽ báo rate riêng cho bạn.'],
-      ['Bán currency có an toàn không?', 'Chỉ trade sau khi admin đã xác nhận rate trên kênh chính thức ở trang này. Kiểm tra cửa sổ trade trước khi Accept, không đưa mật khẩu tài khoản, và cẩn thận với người giả danh admin.'],
-      ['Tôi có số lượng lớn, bán một lần được không?', 'Được. Lượng lớn có thể chia thành nhiều lần trade, bạn ghi vào phần ghi chú hoặc trao đổi với admin trên Discord.'],
+      ['Rate tính thế nào?', 'Rate là số tiền cho 1 Divine Orb hoặc 1 Mirror of Kalandra theo bảng giá phía trên. Số tiền = số lượng × rate. Admin GeGe Team sẽ xác nhận khi bạn gửi phiếu qua Discord.'],
+      ['Tôi nhận / thanh toán tiền bằng gì?', 'Chỉ bằng USDT qua mạng BSC (BEP20) — mạng bắt buộc. Sau khi admin xác nhận, bạn nhận hoặc chuyển USDT theo hướng dẫn trong Discord.'],
+      ['Khi nào tôi nhận được tiền?', 'Ngay sau khi admin xác nhận đã nhận đủ số Divine / Mirror (khi bạn bán) hoặc đã nhận USDT (khi bạn mua), giao dịch được hoàn tất.'],
+      ['League của tôi không có trong danh sách thì sao?', 'Cứ nhắn Discord cho team — league khác vẫn giao dịch được, admin sẽ báo thông tin cho bạn.'],
+      ['Giao dịch có an toàn không?', 'Chỉ trade sau khi admin GeGe Team xác nhận trên kênh Discord chính thức ở trang này. Kiểm tra cửa sổ trade trước khi Accept, không đưa mật khẩu tài khoản, và cẩn thận với người giả danh admin.'],
+      ['Tôi có số lượng lớn, giao dịch một lần được không?', 'Được. Lượng lớn có thể chia thành nhiều lần trade, bạn ghi vào phần ghi chú hoặc trao đổi với admin trên Discord.'],
     ],
   },
   en: {
-    eyebrow: 'Currency selling guide', title: 'Sell Divine & Mirror for USDT',
-    lede: 'Fill in the slip below: pick Divine or Mirror, your league and the amount, and the page works out the USDT at the current rate. Then copy the slip and message the admin on Discord to confirm the rate and trade in game.',
-    form: 'Sell slip', currency: 'Currency to sell', league: 'League', amount: 'Amount to sell',
-    network: 'Receive USDT via', char: 'In-game character name', charPh: 'The character trading with the team',
-    contact: 'Your Discord', contactPh: 'Discord name so the admin can reach you', notes: 'Notes (optional)', notesPh: 'When you can trade, split deliveries, anything to note...',
-    sum: 'Slip summary', rate: 'Buying rate', receive: "You'll receive", empty: 'Enter an amount to see the USDT.',
-    rateLive: 'Rates move with the market and are confirmed again by the admin on Discord before the trade.',
-    pay: 'Paid 100% in USDT. Wallet addresses are only shared on Discord after confirmation; this site never collects details or takes payments.',
-    copy: 'Copy sell slip', discord: 'Message Discord to sell', copied: 'Copied! Paste it into Discord to send to the admin.', copyFail: "Couldn't copy. Select the text manually.",
-    head: 'GeGe Team — Divine / Mirror sell slip (POE 2)', total: 'USDT', brandSub: 'POE 2 · Currency buying',
-    whoT: 'Who is this for?', whoP: 'Whether you farm currency every day or just have some spare, the team buys it:',
-    who: ['Players with spare Divine / Mirror who want USDT', 'Daily farmers who need a steady buyer', 'Players on the current league, Standard and Hardcore', 'Players who prefer USDT over bank transfers', 'Players with large amounts to split into several trades', 'Anyone who wants to know the payout up front'],
-    howT: 'How it works',
-    steps: [['Fill in the slip', 'Pick Divine or Mirror, league, amount and USDT network in the slip above.'], ['Message Discord', 'Copy the slip and paste it to the GeGe Team admin on Discord.'], ['Confirm & trade', 'The admin confirms the current rate and invites your character to trade in game.'], ['Get USDT', 'After the trade you receive the agreed USDT via TRC20 / BEP20.']],
+    eyebrow: 'Buying & selling guide',
+    title: 'Buy & sell Divine / Mirror for USDT',
+    lede: 'Pick Divine or Mirror, enter the amount and add a note if needed — the required USDT network is BSC (BEP20). Then copy the slip and send it to the GeGe Team admin on Discord; the admin confirms and you trade in game.',
+    form: 'Buy / sell slip',
+    currency: 'Choose Divine or Mirror',
+    amount: 'Amount',
+    networkLabel: 'USDT network',
+    networkFixed: 'BSC (BEP20) — required',
+    notes: 'Notes',
+    notesPh: 'Anything to note: trade time, split deliveries, things to keep in mind...',
+    sum: 'Slip summary',
+    rate: 'Rate',
+    receive: 'Total',
+    empty: 'Enter an amount to see the total.',
+    rateLive: 'Displayed rates are current. After you send the slip, the GeGe Team admin confirms and proceeds with the trade — no further rate negotiation needed.',
+    pay: 'Paid 100% in USDT on BSC (BEP20) — the required network. Wallet addresses are only shared on Discord after confirmation; this site never collects details or takes payments.',
+    copy: 'Copy slip',
+    discord: 'Send slip via Discord',
+    copied: 'Copied! Paste it on Discord to send to the GeGe Team admin.',
+    copyFail: "Couldn't copy. Select the text manually.",
+    head: 'GeGe Team — Divine / Mirror buy/sell slip (POE 2)',
+    total: 'Total',
+    brandSub: 'POE 2 · USDT trading (BSC/BEP20)',
+    whoT: 'Who is this for?',
+    whoP: 'Whether you want to sell spare Divine / Mirror or buy more, the team can help:',
+    who: [
+      'Players with spare Divine / Mirror who want USDT',
+      'Players who need to buy Divine / Mirror to keep playing',
+      'Daily farmers who need a steady trading partner',
+      'Players who prefer USDT over bank transfers',
+      'Players with large amounts to split into several trades',
+      'Anyone who wants to know the amount up front',
+    ],
+    howT: 'How to buy / sell',
+    steps: [
+      ['Fill in the slip', 'Choose Divine or Mirror, enter the amount and add a note if needed. The required USDT network is BSC (BEP20).'],
+      ['Message Discord', 'Copy the slip and paste it to the GeGe Team admin on Discord.'],
+      ['Wait for admin confirmation & trade', 'Wait for the admin to confirm, then trade in game — no further rate negotiation.'],
+      ['Receive / send USDT', 'Sellers receive USDT from the GeGe Team admin; buyers send USDT to GeGe Team on BSC (BEP20).'],
+    ],
     trustT: 'Why GeGe Team',
-    trust: [['Public rates', 'The per-league Divine / Mirror rate table above is updated constantly, so you know your payout up front.'], ['Clear numbers first', 'Rate, amount and USDT are confirmed on Discord before any trade. No guesswork.'], ['Paid in USDT', 'One currency, no exchange-rate surprises. Receive via TRC20 or BEP20 — your choice.'], ['Real people', 'You talk directly with the admin on Discord before, during and after the trade.']],
+    trust: [
+      ['Public rates', 'The Divine / Mirror rate table above is updated constantly, so you know your total up front.'],
+      ['Admin confirms before the trade', 'Send the slip on Discord, the admin confirms and guides the in-game trade. No need to negotiate the rate again.'],
+      ['Paid in USDT', 'One currency, with BSC (BEP20) as the required network — no exchange-rate surprises.'],
+      ['Real people', 'You talk directly with the admin on Discord before, during and after the trade.'],
+    ],
     faqT: 'FAQ',
     faq: [
-      ['How is the rate calculated?', 'The rate is the USDT we pay per Divine Orb or per Mirror of Kalandra, per league. USDT = amount × rate. Rates follow the market and are confirmed again when you message Discord.'],
-      ['How do I get paid?', 'In USDT only (TRC20 or BEP20). After the rate is confirmed, send your wallet address to the admin on Discord. The site never takes payments or wallet details.'],
-      ['When do I get paid?', 'Right after the team confirms it received the full Divine / Mirror amount on your slip, the USDT is sent on the network you chose.'],
-      ['My league is not listed?', 'Message the team on Discord — we buy on other leagues too, and the admin will quote you a rate.'],
-      ['Is it safe?', 'Only trade after the admin confirms the rate on the official channel linked here. Check the trade window before accepting, never share your password, and watch out for fake admins.'],
-      ['Can I sell a large amount at once?', 'Yes. Large amounts can be split into several trades — add it to the notes or arrange it with the admin on Discord.'],
+      ['How is the rate calculated?', 'The rate is the amount for 1 Divine Orb or 1 Mirror of Kalandra from the table above. Total = amount × rate. The GeGe Team admin confirms it when you send your slip on Discord.'],
+      ['How do I receive / pay the money?', 'In USDT only on BSC (BEP20) — the required network. After the admin confirms, you receive or send USDT following the instructions on Discord.'],
+      ['When is the trade completed?', 'Right after the admin confirms the full Divine / Mirror amount (when you sell) or the USDT (when you buy), the trade is completed.'],
+      ['My league is not listed?', 'Message the team on Discord — we trade on other leagues too, and the admin will share the details.'],
+      ['Is trading safe?', 'Only trade after the GeGe Team admin confirms on the official Discord linked here. Check the trade window before accepting, never share your password, and watch out for fake admins.'],
+      ['Can I trade a large amount at once?', 'Yes. Large amounts can be split into several trades — add it to the notes or arrange it with the admin on Discord.'],
     ],
   },
 };
@@ -67,42 +129,37 @@ const T = {
 export const CurrencyGuide: React.FC<{ lang?: Lang; prefill?: GuidePrefill }> = ({ lang = 'vi', prefill }) => {
   const u = T[lang];
   const [currency, setCurrency] = useState<CurrencyId>('divine');
-  const [leagueCode, setLeagueCode] = useState(LEAGUES[0].code);
   const [amount, setAmount] = useState('');
-  const [network, setNetwork] = useState<'TRC20' | 'BEP20'>('TRC20');
-  const [char, setChar] = useState('');
-  const [contact, setContact] = useState('');
   const [notes, setNotes] = useState('');
   const [copyNote, setCopyNote] = useState('');
 
-  // Nút "Bán Ngay" ở máy tính phía trên chuyển league / loại currency / số lượng xuống phiếu này
+  // Nút "Bán Ngay" ở máy tính phía trên chuyển loại currency / số lượng xuống phiếu này
   useEffect(() => {
     if (!prefill || !prefill.n) return;
-    if (LEAGUES.some(r => r.code === prefill.league)) setLeagueCode(prefill.league);
     setCurrency(prefill.currency);
     if (prefill.amount > 0) setAmount(String(prefill.amount));
   }, [prefill?.n]);
 
-  const league = LEAGUES.find(r => r.code === leagueCode) || LEAGUES[0];
+  const league = LEAGUES[0];
   const cur = CURRENCIES.find(c => c.id === currency)!;
+  const isMirror = currency === 'mirror';
+  const negotiable = lang === 'vi' ? 'Thương lượng' : 'Negotiable';
   const rate = rateOf(league, currency);
   const m = Math.max(0, parseFloat(amount.replace(',', '.')) || 0);
-  const totalUsdt = m * rate;
+  const totalUsdt = isMirror ? 0 : m * rate;
   const totalVnd = Math.round(totalUsdt * USDT_VND);
 
   const rows: [string, string][] = [
     [u.currency, cur.name[lang]],
-    [u.league, `${league.name[lang]} · ${league.sub[lang]}`],
-    [u.rate, `${fmtRate(rate)} / 1 ${cur.unit[lang]}`],
+    [u.rate, isMirror ? negotiable : `${fmtVndK(Math.round(rate * USDT_VND))} đ (≈ ${fmtRate(rate)}) / 1 ${cur.unit[lang]}`],
   ];
   if (m > 0) rows.push([u.amount, `${m.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US')} ${cur.unit[lang]}`]);
-  rows.push([u.network, `USDT (${network})`]);
-  if (char.trim()) rows.push([u.char, char.trim()]);
-  if (contact.trim()) rows.push([u.contact, contact.trim()]);
-  if (notes.trim()) rows.push([u.notes.replace(/ \(.*\)$/, ''), notes.trim()]);
+  rows.push([u.networkLabel, u.networkFixed]);
+  if (notes.trim()) rows.push([u.notes, notes.trim()]);
 
   const copy = async () => {
-    const text = [u.head, ...rows.map(([k, v]) => `${k}: ${v}`), `${u.total}: ${m > 0 ? `${fmtUsdt(totalUsdt)} (≈ ${fmtVnd(totalVnd, lang)})` : '—'}`].join('\n');
+    const totalText = isMirror ? negotiable : m > 0 ? `${fmtUsdt(totalUsdt)} (≈ ${fmtVnd(totalVnd, lang)})` : '—';
+    const text = [u.head, ...rows.map(([k, v]) => `${k}: ${v}`), `${u.total}: ${totalText}`].join('\n');
     try {
       await navigator.clipboard.writeText(text);
       setCopyNote(u.copied);
@@ -137,12 +194,6 @@ export const CurrencyGuide: React.FC<{ lang?: Lang; prefill?: GuidePrefill }> = 
             </div>
           </div>
           <div className="bw-field">
-            <label htmlFor="kg-league">{u.league}</label>
-            <select id="kg-league" className="kg-select" value={leagueCode} onChange={e => setLeagueCode(e.target.value)}>
-              {LEAGUES.map(r => <option key={r.code} value={r.code}>{r.name[lang]} · {r.sub[lang]}</option>)}
-            </select>
-          </div>
-          <div className="bw-field">
             <label htmlFor="kg-amount">{u.amount}</label>
             <div className="kg-amount">
               <input id="kg-amount" type="number" min="0" step="1" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" />
@@ -150,20 +201,8 @@ export const CurrencyGuide: React.FC<{ lang?: Lang; prefill?: GuidePrefill }> = 
             </div>
           </div>
           <div className="bw-field">
-            <span className="bw-flabel">{u.network}</span>
-            <div className="kg-seg">
-              {(['TRC20', 'BEP20'] as const).map(nw => <button type="button" key={nw} aria-pressed={network === nw} onClick={() => setNetwork(nw)}>{nw}</button>)}
-            </div>
-          </div>
-          <div className="kg-two">
-            <div className="bw-field">
-              <label htmlFor="kg-char">{u.char}</label>
-              <input id="kg-char" type="text" value={char} onChange={e => setChar(e.target.value)} placeholder={u.charPh} />
-            </div>
-            <div className="bw-field">
-              <label htmlFor="kg-contact">{u.contact}</label>
-              <input id="kg-contact" type="text" value={contact} onChange={e => setContact(e.target.value)} placeholder={u.contactPh} />
-            </div>
+            <span className="bw-flabel">{u.networkLabel}</span>
+            <div className="kg-fixed-net">{u.networkFixed}</div>
           </div>
           <div className="bw-field">
             <label htmlFor="kg-notes">{u.notes}</label>
@@ -180,7 +219,9 @@ export const CurrencyGuide: React.FC<{ lang?: Lang; prefill?: GuidePrefill }> = 
           <div className="bw-op-sum"><ul>{rows.map(([k, v], i) => <li key={i}><span>{k}</span><span>{v}</span></li>)}</ul></div>
           <div className="bw-op-total">
             <p className="t-label">{u.receive}</p>
-            {m > 0 ? (
+            {isMirror ? (
+              <p className="kg-empty">{negotiable}</p>
+            ) : m > 0 ? (
               <p>{fmtUsdt(totalUsdt)}<small>≈ {fmtVnd(totalVnd, lang)}</small></p>
             ) : (
               <p className="kg-empty">{u.empty}</p>

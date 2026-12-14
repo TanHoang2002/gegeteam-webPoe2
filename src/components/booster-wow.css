@@ -239,15 +239,39 @@
 .bw h4 { font-weight: 800; letter-spacing: 0; text-transform: none; }
 .bw .bw-btn { font-weight: 800; font-size: 15px; }
 
-/* ---------- Nút "Đặt câu hỏi" trôi (giống trang WoW) ---------- */
-.ask-float { position: fixed; right: 20px; bottom: 36px; z-index: 80; display: flex; align-items: center; gap: 10px; background: #f6f1e7; color: #1b140d; text-decoration: none; font-family: inherit; font-weight: 800; font-size: 15px; padding: 9px 12px 9px 9px; min-height: 52px; border-radius: 14px; border: 1px solid rgba(240, 118, 42, .45); box-shadow: 0 14px 32px rgba(0, 0, 0, .5); transition: transform .25s ease, box-shadow .25s ease; }
+/* ---------- Hai nút nổi cố định ở góc trái dưới & phải dưới ---------- */
+.ask-float-wrap { position: fixed; bottom: 36px; z-index: 80; display: flex; align-items: center; }
+.ask-float-wrap.ask-float-left { left: 20px; }
+.ask-float-wrap.ask-float-right { right: 20px; }
+.ask-float { position: relative; display: flex; align-items: center; gap: 10px; background: #f6f1e7; color: #1b140d; text-decoration: none; font-family: inherit; font-weight: 800; font-size: 15px; padding: 9px 12px 9px 9px; min-height: 52px; border-radius: 14px; border: 1px solid rgba(240, 118, 42, .45); box-shadow: 0 14px 32px rgba(0, 0, 0, .5); transition: transform .25s ease, box-shadow .25s ease; }
 .ask-float:hover { color: #1b140d; transform: translateY(-3px); box-shadow: 0 18px 40px rgba(0, 0, 0, .6), 0 0 0 4px rgba(240, 118, 42, .25); }
 .ask-float .af-mail { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #f0762a; color: #fff; }
+.ask-float .af-mail-discord { background: #5865f2; overflow: hidden; padding: 0; }
+.ask-float .af-mail-discord img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ask-float .af-line { padding: 2px 0; border-bottom: 1.5px dashed rgba(27, 20, 13, .35); white-space: nowrap; }
 .ask-float .af-pen { flex: 0 0 auto; color: #d35f17; transition: transform .25s ease; }
 .ask-float:hover .af-pen { transform: rotate(-14deg) translateX(-3px); }
-@media (max-width: 560px) { .ask-float { right: 12px; bottom: 26px; min-height: 44px; font-size: 14px; padding: 6px 12px 6px 6px; } .ask-float .af-pen { display: none; } .ask-float .af-mail { width: 30px; height: 30px; } }
-@media (prefers-reduced-motion: reduce) { .ask-float, .ask-float .af-pen { transition: none; } }
+.ask-float-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 118, 42, .65);
+  background: #1b140d;
+  color: #f6f1e7;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .55);
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.ask-float-close:hover { background: #f0762a; border-color: #f0762a; color: #fff; transform: scale(1.08); }
+@media (max-width: 560px) { .ask-float-wrap { bottom: 26px; } .ask-float-wrap.ask-float-left { left: 12px; } .ask-float-wrap.ask-float-right { right: 12px; } .ask-float { min-height: 44px; font-size: 14px; padding: 6px 12px 6px 6px; } .ask-float .af-pen { display: none; } .ask-float .af-mail { width: 30px; height: 30px; } .ask-float-close { width: 21px; height: 21px; top: -7px; right: -7px; } }
+@media (prefers-reduced-motion: reduce) { .ask-float, .ask-float .af-pen, .ask-float-close { transition: none; } }
 
 /* điện thoại: đặt cuối file để thắng các quy tắc phía trên */
 @media (max-width: 560px) {

@@ -169,6 +169,29 @@ button.price-row {
 .pr-caret svg { transition: transform 0.22s ease; color: var(--n-fox-soft); }
 .price-row.is-active .pr-caret svg { transform: rotate(180deg); }
 
+/* Dòng Mirror: chỉ để thương lượng, không mở bảng tính */
+.price-row-static {
+  grid-template-columns: 52px minmax(0, 1fr) auto !important;
+  cursor: default !important;
+}
+.price-row-static:hover { background: transparent !important; }
+.pr-negotiable {
+  justify-self: end;
+  padding: 7px 14px;
+  border: 1px solid var(--n-fox-border);
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.08);
+  color: var(--n-fox-soft);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .price-row-static { grid-template-columns: 44px minmax(0, 1fr) auto !important; }
+}
+
 /* ---------- Khung sổ trực tiếp ngay dưới dòng đang chọn ---------- */
 .price-drawer {
   padding: 18px 22px 22px;
@@ -183,7 +206,7 @@ button.price-row {
 .pd-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 14px;
   flex-wrap: wrap;
   margin-bottom: 18px;
@@ -334,4 +357,619 @@ button.price-row {
   .price-drawer { padding: 14px 16px 18px; }
   .pr-caret-label { display: none; }
   .pr-caret { padding: 7px 9px; }
+}
+
+/* ============================================================
+   DIVINE ORB NỔI BẬT — RATE VIỆT + 2 NÚT BÁN / MUA
+   ============================================================ */
+.price-item.divine-spot {
+  position: relative;
+  background:
+    radial-gradient(520px 220px at 0% 0%, rgba(249, 115, 22, 0.2), transparent 70%),
+    linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.01));
+  border-bottom: 1px solid rgba(249, 115, 22, 0.28);
+}
+.price-item.divine-spot.is-open {
+  background:
+    radial-gradient(620px 260px at 0% 0%, rgba(249, 115, 22, 0.24), transparent 72%),
+    linear-gradient(135deg, rgba(249, 115, 22, 0.12), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.01));
+}
+.divine-spot-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 22px 20px;
+}
+.divine-spot-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+.divine-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.divine-id .pr-icon {
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(0 0 16px rgba(249, 115, 22, 0.35));
+}
+.divine-id-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.divine-id-text b {
+  color: #ffffff;
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.divine-id-text small { color: #b8b8c2; font-size: 12px; font-weight: 600; }
+
+/* 2 nút gọn, cân đối ở giữa; rate to nằm trên chữ BÁN / MUA */
+.divine-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.divine-act {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 66px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+/* Lớp bóng phủ mặt trên cho nút có chiều sâu */
+.divine-act::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0) 56%);
+  pointer-events: none;
+}
+/* Tia sáng chạy qua lại khi rê chuột vào */
+.divine-act::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -75%;
+  width: 42%;
+  z-index: 1;
+  border-radius: 999px;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.35) 28%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.35) 72%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-22deg);
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(0.5px);
+  transition: opacity 0.2s ease;
+}
+.divine-act:hover::before,
+.divine-act:focus-visible::before {
+  opacity: 0.9;
+  animation: divine-sheen 1.25s ease-in-out infinite alternate;
+}
+@keyframes divine-sheen {
+  0% { left: -75%; }
+  100% { left: 135%; }
+}
+.divine-act:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.divine-act:active { transform: translateY(0); }
+.divine-act-rate {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+.divine-act-rate span { font-size: 10.5px; font-weight: 700; letter-spacing: 0; opacity: 0.82; }
+.divine-act-label {
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  opacity: 0.95;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.divine-act-sell {
+  background: linear-gradient(180deg, #ffb066 0%, #fb923c 38%, #f97316 68%, #ea580c 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 10px 24px rgba(234, 88, 12, 0.34),
+    0 2px 6px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 6px rgba(154, 52, 18, 0.35);
+}
+.divine-act-sell:hover {
+  box-shadow:
+    0 16px 34px rgba(234, 88, 12, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 0 18px rgba(251, 146, 60, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 6px rgba(154, 52, 18, 0.3);
+}
+.divine-act-buy {
+  background: linear-gradient(180deg, #f0f9ff 0%, #c9e6fb 36%, #9ecdf0 68%, #5aa9d6 100%);
+  color: #0a1620;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 10px 24px rgba(94, 169, 214, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -3px 6px rgba(38, 104, 148, 0.25);
+}
+.divine-act-buy:hover {
+  box-shadow:
+    0 16px 34px rgba(94, 169, 214, 0.42),
+    0 2px 8px rgba(0, 0, 0, 0.26),
+    0 0 18px rgba(158, 205, 240, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(38, 104, 148, 0.22);
+}
+.divine-act.is-on { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 10px 26px rgba(0, 0, 0, 0.4); }
+@media (prefers-reduced-motion: reduce) {
+  .divine-act::before { animation: none !important; }
+}
+
+/* Cờ quốc gia trên nút chuyển ngôn ngữ */
+.lang-toggle-inner { display: inline-flex; align-items: center; gap: 7px; }
+.lang-flag {
+  display: inline-flex;
+  width: 20px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.lang-flag svg { width: 100%; height: 100%; display: block; }
+
+/* Mạng USDT cố định BSC (BEP20) trong phiếu mua/bán */
+.kg-fixed-net {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  background: rgba(249, 115, 22, 0.1);
+  color: #ffd98a;
+  font-weight: 800;
+  font-size: 14.5px;
+}
+.kg-fixed-net::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--n-fox);
+  box-shadow: 0 0 8px var(--n-fox);
+}
+
+/* ============================================================
+   TỐI ƯU ĐIỆN THOẠI / MÁY TÍNH BẢNG
+   ============================================================ */
+@media (max-width: 960px) {
+  .bw-sidebar {
+    background: rgba(15, 11, 8, 0.96) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+}
+
+@media (max-width: 800px) {
+  /* Ảnh nền boosting cuộn mượt trên điện thoại (tránh giật do background fixed) */
+  .support-section::before {
+    background-attachment: scroll !important;
+    background-position: center 18% !important;
+  }
+
+  /* Menu mobile đồng bộ theme tối + dễ bấm */
+  .main-nav {
+    top: 68px !important;
+    padding: 6px 14px !important;
+    background: #14110d !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65) !important;
+    z-index: 50 !important;
+  }
+  .main-nav a {
+    font-size: 14px !important;
+    letter-spacing: 0.04em !important;
+    padding: 14px 4px !important;
+    min-height: 48px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+    white-space: normal !important;
+  }
+  .main-nav a:last-of-type { border-bottom: 0 !important; }
+  .menu-toggle, .lang-toggle-btn { min-height: 44px !important; }
+
+  /* Header gọn hơn */
+  .site-header { height: 66px !important; }
+  .brand-logo-img { width: 40px !important; height: 40px !important; min-width: 40px !important; }
+  .brand strong, .brand .brand-text-wrap strong { font-size: 15px !important; }
+  .brand small, .brand .brand-text-wrap small { font-size: 9px !important; }
+
+  /* Hero gọn, chữ vừa màn hình */
+  .hero-section { padding: 46px 0 38px !important; }
+  .hero-copy { padding-top: 0 !important; }
+  .poe2-logo { font-size: clamp(24px, 8vw, 36px) !important; }
+  .hero-copy h1 { font-size: clamp(32px, 9.5vw, 46px) !important; line-height: 1.05 !important; margin: 14px 0 !important; }
+  .hero-copy > p { font-size: 14.5px !important; line-height: 1.65 !important; }
+  .hero-actions { margin-top: 22px !important; }
+  .primary-button { min-height: 48px; justify-content: center; width: 100%; max-width: 320px; }
+
+  /* Bảng giá: toolbar gọn, nút dễ bấm */
+  .pricing-section { padding-top: 48px !important; padding-bottom: 40px !important; }
+  .price-clean { border-radius: 14px !important; }
+  .price-clean .market-toolbar { padding: 14px 14px 0 !important; }
+  .refresh-button { min-height: 38px; padding: 8px 12px; }
+  .divine-act { min-height: 64px; }
+  .calc2-quick button { min-height: 38px; padding: 6px 12px !important; font-size: 12.5px !important; }
+  .calc2-mode { min-height: 38px; }
+  .calc2-sell { min-height: 48px; }
+  .calc2-amount input { font-size: 20px !important; }
+  .pd-top { justify-content: center !important; }
+
+  /* Boosting */
+  .support-section { margin: 28px auto !important; }
+  .bw-hero { padding-right: 0 !important; min-height: 0 !important; }
+  .bw-hero h2 { font-size: clamp(26px, 6.5vw, 36px) !important; }
+  .bw-lede { font-size: 14.5px !important; }
+  .bw-search input { min-height: 48px; }
+  .bw-side-list button { min-height: 44px; }
+  .bw-card h3 { font-size: 17px; }
+  .bw-detail-title { font-size: clamp(24px, 6.5vw, 34px) !important; }
+  .bw-btn { min-height: 50px; }
+
+  /* Form nhập liệu dễ bấm */
+  .bw-field input, .bw-field textarea, .bw .kg-select, .bw .kg-amount input { min-height: 50px; }
+  .kg-seg button { min-height: 48px; }
+
+  /* Nút nổi: gọn hơn + tránh vùng tai thỏ / thanh home của iPhone */
+  .ask-float-wrap {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .ask-float-wrap.ask-float-left { left: calc(10px + env(safe-area-inset-left, 0px)) !important; }
+  .ask-float-wrap.ask-float-right { right: calc(10px + env(safe-area-inset-right, 0px)) !important; }
+  .ask-float {
+    min-height: 44px !important;
+    font-size: 13px !important;
+    padding: 6px 11px 6px 6px !important;
+    gap: 8px !important;
+    border-radius: 12px !important;
+  }
+  .ask-float .af-mail { width: 30px !important; height: 30px !important; border-radius: 9px !important; }
+  .site-footer { padding-bottom: 86px !important; }
+}
+
+@media (max-width: 560px) {
+  /* Thẻ boosting 1 cột cho dễ đọc, không nhồi chữ */
+  .bw-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+  .bw-art-wrap { height: 185px !important; }
+  .bw-card h3 { font-size: 18px !important; left: 14px !important; right: 14px !important; }
+  .bw-cbody { padding: 12px 14px 14px !important; }
+  .bw-cbody li { font-size: 13.5px !important; line-height: 1.5; }
+  .bw-cfoot { flex-direction: row !important; align-items: flex-end !important; }
+  .bw-order-btn { flex: 0 0 auto; padding: 9px 16px !important; min-height: 42px !important; }
+  .bw-view { animation: none !important; }
+
+  /* Thanh danh mục sticky gọn, dễ vuốt */
+  .bw-sidebar { margin: 0 -8px !important; padding: 8px 8px !important; border-radius: 10px; }
+  .bw-side-list { gap: 6px !important; }
+  .bw-side-list button { padding: 8px 12px !important; font-size: 13.5px !important; }
+
+  /* Chi tiết dịch vụ gọn hơn */
+  .bw-tags span { font-size: 12px; padding: 5px 8px; }
+  .bw-flex { padding: 12px 13px; }
+  .bw-dcol h3 { font-size: 19px; margin-top: 22px; }
+  .bw-detail-title { margin: 10px 0 14px !important; }
+}
+
+/* ============================================================
+   MẠNG LƯỚI KẾT NỐI — THIẾT KẾ LẠI (BENTO GRID + BRAND GLOW)
+   ============================================================ */
+.community-section {
+  width: min(1180px, calc(100% - 40px)) !important;
+  margin: 64px auto 54px !important;
+}
+.community-section .section-heading {
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 26px !important;
+}
+.community-section .section-heading h2 {
+  max-width: 760px;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.08;
+  margin-bottom: 12px;
+}
+.community-section .section-heading p {
+  max-width: 640px;
+  color: #b1b1bc !important;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.community-section .hub-link-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 183, 116, 0.55) !important;
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 55%, #ea580c 100%) !important;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(234, 88, 12, 0.35);
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+.community-section .hub-link-badge:hover {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 55%, #ea580c 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 32px rgba(234, 88, 12, 0.5);
+}
+.community-section .community-grid {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  margin-top: 0 !important;
+}
+.community-section .comm-channel-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: linear-gradient(160deg, #19191f, #0f0f13) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45) !important;
+  min-height: 174px !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+.community-section .comm-card-discord { grid-column: span 3; }
+.community-section .comm-card-fb { grid-column: span 3; }
+.community-section .comm-card-group,
+.community-section .comm-card-zalo,
+.community-section .comm-card-portal { grid-column: span 2; min-height: 160px !important; }
+
+.community-section .comm-card-discord {
+  background: radial-gradient(circle at 100% 0%, rgba(88, 101, 242, 0.36), transparent 58%), linear-gradient(160deg, #181824, #0f0f14) !important;
+}
+.community-section .comm-card-fb {
+  background: radial-gradient(circle at 100% 0%, rgba(24, 119, 242, 0.32), transparent 58%), linear-gradient(160deg, #161b25, #0f0f14) !important;
+}
+.community-section .comm-card-group {
+  background: radial-gradient(circle at 100% 0%, rgba(24, 119, 242, 0.28), transparent 60%), linear-gradient(160deg, #161a23, #0f0f14) !important;
+}
+.community-section .comm-card-zalo {
+  background: radial-gradient(circle at 100% 0%, rgba(0, 128, 255, 0.3), transparent 60%), linear-gradient(160deg, #151a22, #0f0f14) !important;
+}
+.community-section .comm-card-portal {
+  background: radial-gradient(circle at 100% 0%, rgba(249, 115, 22, 0.32), transparent 60%), linear-gradient(160deg, #201811, #0f0f14) !important;
+}
+
+.community-section .comm-channel-card .ccc-hover-backdrop {
+  opacity: 0.16 !important;
+  transform: none !important;
+  transition: opacity 0.3s ease !important;
+}
+.community-section .ccc-backdrop-overlay {
+  background: linear-gradient(135deg, rgba(15, 15, 20, 0.72) 0%, rgba(15, 15, 20, 0.26) 100%) !important;
+}
+.community-section .ccc-full-logo {
+  right: -18px !important;
+  width: 170px !important;
+  height: 170px !important;
+  opacity: 0.55 !important;
+  transform: translateY(-50%) rotate(-8deg) !important;
+}
+.community-section .ccc-full-logo-gege {
+  right: -6px !important;
+  width: 150px !important;
+  height: 150px !important;
+}
+.community-section .comm-channel-card:hover .ccc-hover-backdrop {
+  opacity: 0.28 !important;
+}
+.community-section .comm-channel-card:hover .ccc-full-logo {
+  transform: translateY(-50%) rotate(-4deg) scale(1.06) !important;
+}
+
+.community-section .ccc-main-content {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  grid-template-areas: "icon action" "content content" !important;
+  align-items: center !important;
+  align-content: space-between !important;
+  gap: 14px 12px !important;
+  width: 100%;
+  min-height: inherit;
+  padding: 20px 22px 22px !important;
+  flex-wrap: nowrap !important;
+}
+.community-section .ccc-icon-wrap {
+  grid-area: icon;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 13px !important;
+  border: 0 !important;
+  transition: transform 0.22s ease !important;
+}
+.community-section .ccc-badge-logo { width: 25px !important; height: 25px !important; }
+.community-section .comm-card-discord .ccc-icon-wrap {
+  background: linear-gradient(135deg, #7c8cff, #5865f2) !important;
+  box-shadow: 0 8px 20px rgba(88, 101, 242, 0.45) !important;
+}
+.community-section .comm-card-fb .ccc-icon-wrap,
+.community-section .comm-card-group .ccc-icon-wrap {
+  background: linear-gradient(135deg, #4c9bff, #1877f2) !important;
+  box-shadow: 0 8px 20px rgba(24, 119, 242, 0.42) !important;
+}
+.community-section .comm-card-zalo .ccc-icon-wrap {
+  background: linear-gradient(135deg, #2f9bff, #0068ff) !important;
+  box-shadow: 0 8px 20px rgba(0, 104, 255, 0.42) !important;
+}
+.community-section .comm-card-portal .ccc-icon-wrap {
+  background: linear-gradient(135deg, #ffb066, #f97316) !important;
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.42) !important;
+}
+.community-section .comm-channel-card:hover .ccc-icon-wrap { transform: scale(1.08) rotate(-3deg) !important; }
+
+.community-section .ccc-action-tag {
+  grid-area: action;
+  justify-self: end !important;
+  align-self: center !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f2f2f6 !important;
+  font-size: 11.5px !important;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+}
+.community-section .ccc-content {
+  grid-area: content;
+  align-self: end;
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px !important;
+  min-width: 0;
+}
+.community-section .ccc-content b {
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  line-height: 1.25;
+  color: #ffffff !important;
+  letter-spacing: -0.01em;
+}
+.community-section .comm-card-discord .ccc-content b,
+.community-section .comm-card-fb .ccc-content b { font-size: 21px !important; }
+.community-section .ccc-content small {
+  color: #b1b1bc !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  max-width: 520px;
+}
+
+.community-section .comm-card-discord:hover {
+  border-color: rgba(124, 140, 255, 0.85) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(88, 101, 242, 0.28) !important;
+  transform: translateY(-4px) !important;
+}
+.community-section .comm-card-fb:hover,
+.community-section .comm-card-group:hover {
+  border-color: rgba(76, 155, 255, 0.8) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(24, 119, 242, 0.26) !important;
+  transform: translateY(-4px) !important;
+}
+.community-section .comm-card-zalo:hover {
+  border-color: rgba(47, 155, 255, 0.8) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 104, 255, 0.26) !important;
+  transform: translateY(-4px) !important;
+}
+.community-section .comm-card-portal:hover {
+  border-color: rgba(255, 158, 84, 0.85) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(249, 115, 22, 0.28) !important;
+  transform: translateY(-4px) !important;
+}
+.community-section .comm-card-discord:hover .ccc-action-tag { background: #5865f2; border-color: #5865f2; transform: translateX(2px); }
+.community-section .comm-card-fb:hover .ccc-action-tag,
+.community-section .comm-card-group:hover .ccc-action-tag { background: #1877f2; border-color: #1877f2; transform: translateX(2px); }
+.community-section .comm-card-zalo:hover .ccc-action-tag { background: #0068ff; border-color: #0068ff; transform: translateX(2px); }
+.community-section .comm-card-portal:hover .ccc-action-tag { background: #f97316; border-color: #f97316; transform: translateX(2px); }
+
+@media (max-width: 1020px) {
+  .community-section .community-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .community-section .comm-card-discord { grid-column: span 2; }
+  .community-section .comm-card-fb,
+  .community-section .comm-card-group,
+  .community-section .comm-card-zalo,
+  .community-section .comm-card-portal { grid-column: span 1; min-height: 168px !important; }
+}
+@media (max-width: 680px) {
+  .community-section { margin: 44px auto 46px !important; }
+  .community-section .section-heading { display: block !important; margin-bottom: 20px !important; }
+  .community-section .hub-link-badge { margin-top: 14px; }
+  .community-section .community-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+  .community-section .comm-card-discord,
+  .community-section .comm-card-fb,
+  .community-section .comm-card-group,
+  .community-section .comm-card-zalo,
+  .community-section .comm-card-portal { grid-column: span 1 !important; min-height: 150px !important; }
+  .community-section .ccc-main-content { padding: 16px 16px 18px !important; gap: 12px !important; }
+  .community-section .ccc-content b,
+  .community-section .comm-card-discord .ccc-content b,
+  .community-section .comm-card-fb .ccc-content b { font-size: 18px !important; }
+  .community-section .ccc-content small { font-size: 12.5px !important; }
+}
+
+/* Chừa khoảng trống cuối trang để 2 nút nổi không đè lên chữ footer */
+.site-footer {
+  padding-bottom: 112px !important;
+}
+@media (max-width: 800px) {
+  .site-footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+.calc2-slip-note {
+  margin: 2px 0 0;
+  min-height: 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffb774;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .divine-spot-body { padding: 16px; gap: 12px; }
+  .divine-id .pr-icon { width: 50px; height: 50px; }
+  .divine-actions { max-width: 100%; gap: 8px; }
+  .divine-act { min-height: 58px; padding: 8px; }
+  .divine-act-rate { font-size: 22px; }
+  .divine-act-rate span { font-size: 9.5px; }
+  .divine-act-label { font-size: 11px; }
+  .divine-spot .price-drawer { padding: 14px 16px 18px; }
 }

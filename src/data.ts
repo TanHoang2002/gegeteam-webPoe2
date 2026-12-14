@@ -5,8 +5,13 @@ export type Lang = 'vi' | 'en';
 export type L = { vi: string; en: string };
 export const l = (vi: string, en: string): L => ({ vi, en });
 
-export const DISCORD = 'https://discord.gg/t2fPyUPGY';
+export const DISCORD = 'https://discord.com/users/1425141567257055313';
 export const USDT_VND = 26500; // 1 USDT ≈ 26.500 VNĐ (chỉ để hiển thị tham khảo, thanh toán bằng USDT)
+/* Rate Việt hiện tại cho Divine Orb (VNĐ / 1 Divine):
+   - BÁN: 9.4k (người chơi bán Divine cho team)
+   - MUA: 12k (người chơi mua Divine từ team) */
+export const DIVINE_SELL_VND = 9400;
+export const DIVINE_BUY_VND = 12000;
 
 export interface League {
   code: string;
@@ -18,16 +23,16 @@ export interface League {
   mirrorBuy: number; // USDT người mua trả cho 1 Mirror of Kalandra
 }
 
-/* Chỉ còn 1 server: NEW (league mùa mới).
+/* Chỉ còn 1 server: mùa giải mới Conquerors of Wraeclast (POE 2 1.0).
    Đổi tên league / rate ở đây khi sang mùa mới. */
 export const LEAGUES: League[] = [
   {
-    code: 'NEW',
-    name: l('NEW LEAGUE', 'NEW LEAGUE'),
-    sub: l('Server mới · Softcore', 'New server · Softcore'),
-    divine: 0.25, // USDT / 1 Divine — giá team thu mua
+    code: 'wraeclast',
+    name: l('Conquerors of Wraeclast', 'Conquerors of Wraeclast'),
+    sub: l('Mùa giải mới · Softcore', 'New league · Softcore'),
+    divine: DIVINE_SELL_VND / USDT_VND, // USDT / 1 Divine — quy đổi từ rate bán 9.4k VNĐ
     mirror: 300, // USDT / 1 Mirror — giá team thu mua
-    divineBuy: 0.3, // USDT / 1 Divine — giá team bán ra
+    divineBuy: DIVINE_BUY_VND / USDT_VND, // USDT / 1 Divine — quy đổi từ rate mua 12k VNĐ
     mirrorBuy: 340, // USDT / 1 Mirror — giá team bán ra
   },
 ];
@@ -50,3 +55,7 @@ export const fmtRate = (n: number) => fmtUsdt(n, n < 10 ? 2 : 0);
 
 export const fmtVnd = (n: number, lang: Lang) =>
   lang === 'vi' ? n.toLocaleString('vi-VN') + ' đ' : n.toLocaleString('en-US') + ' VND';
+
+/* Rút gọn kiểu người chơi hay gọi: 9400 -> "9.4k" */
+export const fmtVndK = (vnd: number) =>
+  (vnd / 1000).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'k';

@@ -31,7 +31,7 @@ const fadeIn = (img: HTMLImageElement | null) => { if (img && img.complete && im
 
 const PRODUCTS: Product[] = [
   {
-    id: 'leveling-full', cat: 'leveling', img: 'booster.webp', hot: true,
+    id: 'leveling-full', cat: 'leveling', img: 'boost/leveling.png', hot: true,
     name: l('Leveling 1–100 theo mốc', 'Leveling 1–100 by milestone'),
     bullets: [l('Cày từ level hiện tại tới mốc bạn chọn', 'From your current level to the milestone you pick'), l('Đánh theo đúng build của bạn', 'Played following your build'), l('Cập nhật tiến độ bằng ảnh chụp', 'Progress updates with screenshots')],
     desc: l('Team cày nhân vật của bạn từ level hiện tại lên mốc lựa chọn (tối đa 100), đánh theo build bạn yêu cầu. Loot và phần thưởng nhiệm vụ giữ nguyên trên account.',
@@ -50,14 +50,14 @@ const PRODUCTS: Product[] = [
     },
   },
   {
-    id: 'leveling-hour', cat: 'leveling', img: 'boost/duel.webp', unit: 'hour',
+    id: 'leveling-hour', cat: 'leveling', img: 'boost/hourly.png', unit: 'hour',
     name: l('Cày cấp theo giờ', 'Leveling per hour'),
     bullets: [l('Bạn chọn số giờ cày', 'You choose the hours'), l('Farm tại bãi tốt nhất theo level', 'Best spots for your level'), l('Loot giữ trên account của bạn', 'Loot stays on your account')],
     desc: l('Cày cấp theo giờ tại bãi farm tốt nhất cho level hiện tại, linh hoạt cho nhân vật mới hoặc đang dở dang.', 'Hourly leveling on the best spots for your current level — flexible for new or half-finished characters.'),
     gets: [l('Cày đủ số giờ đã đặt', 'Farmed for the hours you booked'), l('Toàn bộ loot rơi giữ trên account', 'All drops stay on your account'), l('Ảnh chụp trước và sau', 'Before and after screenshots')],
   },
   {
-    id: 'act-full', cat: 'campaign', img: 'boost/world.webp', hot: true,
+    id: 'act-full', cat: 'campaign', img: 'boost/campaign.png', hot: true,
     name: l('Full Campaign Act 1–3 + Cruel', 'Full Campaign Act 1–3 + Cruel'),
     bullets: [l('Trọn vẹn 6 act (3 thường + 3 Cruel)', 'All 6 acts (3 normal + 3 Cruel)'), l('Xong quest & phần thưởng', 'Quests and rewards done'), l('Bàn giao nhân vật sẵn sàng endgame', 'Handed over ready for endgame')],
     desc: l('Team chạy trọn vẹn campaign POE 2: Act 1–3 và cả ba act Cruel, gom đủ quest reward và passive point để nhân vật bước thẳng vào endgame.',
@@ -66,7 +66,7 @@ const PRODUCTS: Product[] = [
     time: l('1 – 3 ngày', '1 – 3 days'),
   },
   {
-    id: 'act-single', cat: 'campaign', img: 'boost/land.webp',
+    id: 'act-single', cat: 'campaign', img: 'boost/act-single.png',
     name: l('Chạy lẻ từng Act', 'Single act runs'),
     bullets: [l('Chọn đúng act bạn đang kẹt', 'Pick the act you are stuck on'), l(' Act thường hoặc Cruel', 'Normal or Cruel acts'), l('Xong act, giao lại nhân vật', 'Act done, character handed back')],
     desc: l('Kéo giúp bạn một act bất kỳ — thường hoặc Cruel — khi bạn không có thời gian hoặc kẹt ở đoạn khó.', 'We carry you through any single act — normal or Cruel — when you are short on time or stuck on a hard stretch.'),
@@ -84,7 +84,7 @@ const PRODUCTS: Product[] = [
     },
   },
   {
-    id: 'cruel-full', cat: 'campaign', img: 'boost/clash.webp',
+    id: 'cruel-full', cat: 'campaign', img: 'boost/cruel.png',
     name: l('Cruel Act 1–3', 'Cruel Act 1–3'),
     bullets: [l('Dành cho nhân vật đã xong Act 1–3', 'For characters done with Acts 1–3'), l('Chuẩn bị bước vào endgame', 'Prepared to enter endgame'), l('Giữ nguyên build & loot', 'Build and loot untouched')],
     desc: l('Hoàn thành ba act Cruel cho nhân vật đã xong campaign thường, sẵn sàng mở endgame và Ascendancy.', 'We finish the three Cruel acts for a character that already cleared the normal campaign, ready for endgame and Ascendancy.'),
@@ -92,21 +92,21 @@ const PRODUCTS: Product[] = [
     time: l('1 – 2 ngày', '1 – 2 days'),
   },
   {
-    id: 'sekhemas', cat: 'ascendancy', img: 'boost/crystal.webp',
+    id: 'sekhemas', cat: 'ascendancy', img: 'boost/sekhemas-sky.png',
     name: l('Trial of the Sekhemas (2 điểm)', 'Trial of the Sekhemas (2 points)'),
     bullets: [l('Hoàn thành Trial of the Sekhemas', 'Trial of the Sekhemas completed'), l('Nhận 2 điểm Ascendancy', '2 Ascendancy points earned'), l('Cộng điểm theo build của bạn', 'Points allocated for your build')],
     desc: l('Team chạy Trial of the Sekhemas giúp bạn để mở 2 điểm Ascendancy đầu tiên, cộng điểm đúng theo build đang chơi.', 'We run the Trial of the Sekhemas for you to unlock your first 2 Ascendancy points, allocated for your build.'),
     gets: [l('Trial hoàn thành, mở 2 điểm', 'Trial done, 2 points unlocked'), l('Điểm Ascendancy cộng theo yêu cầu', 'Ascendancy points allocated as requested'), l('Ảnh chụp khi hoàn thành', 'Screenshot proof when done')],
   },
   {
-    id: 'chaos', cat: 'ascendancy', img: 'boost/fire.webp',
+    id: 'chaos', cat: 'ascendancy', img: 'boost/chaos-sky.png',
     name: l('Trial of Chaos (2 điểm)', 'Trial of Chaos (2 points)'),
     bullets: [l('Hoàn thành Trial of Chaos', 'Trial of Chaos completed'), l('Nhận 2 điểm Ascendancy còn lại', 'The remaining 2 Ascendancy points'), l('An toàn, không mất đồ', 'Safe, nothing lost')],
     desc: l('Team vượt Trial of Chaos giúp bạn, lấy nốt 2 điểm Ascendancy còn lại để hoàn thiện bộ 4 điểm.', 'We clear the Trial of Chaos for you, taking the remaining 2 Ascendancy points to complete the set of 4.'),
     gets: [l('Trial of Chaos hoàn thành', 'Trial of Chaos completed'), l('2 điểm Ascendancy mở khóa', '2 Ascendancy points unlocked'), l('Ảnh chụp khi hoàn thành', 'Screenshot proof when done')],
   },
   {
-    id: 'asc-full', cat: 'ascendancy', img: 'card-lab.webp', hot: true,
+    id: 'asc-full', cat: 'ascendancy', img: 'boost/ascendancy.png', hot: true,
     name: l('Full 4 điểm Ascendancy', 'Full 4 Ascendancy points'),
     bullets: [l('Cả Sekhemas + Chaos trong một đơn', 'Sekhemas + Chaos in one order'), l('Đủ 4 điểm Ascendancy', 'All 4 Ascendancy points'), l('Cộng điểm theo build của bạn', 'Points allocated for your build')],
     desc: l('Trọn gói hai trial: Trial of the Sekhemas và Trial of Chaos, mở đủ 4 điểm Ascendancy và cộng điểm đúng build bạn chọn.', 'Both trials in one package: Trial of the Sekhemas and Trial of Chaos, unlocking all 4 Ascendancy points allocated to your build.'),
@@ -114,7 +114,7 @@ const PRODUCTS: Product[] = [
     time: l('1 – 2 ngày', '1 – 2 days'),
   },
   {
-    id: 'build-acc', cat: 'premium', img: 'boost/duo.webp', goal: true,
+    id: 'build-acc', cat: 'premium', img: 'boost/build-account.png', goal: true,
     name: l('Build Account trọn gói', 'Full account build'),
     bullets: [l('League start hoặc endgame', 'League start or endgame'), l('Level + gear + passive theo build', 'Level + gear + passives for the build'), l('Tối ưu để farm ngay khi nhận', 'Optimised to farm right away')],
     desc: l('Dịch vụ cao cấp: team xây dựng account hoàn chỉnh theo build bạn chọn — từ leveling, campaign, Ascendancy tới gear và passive, bàn giao sẵn sàng farm endgame.',
@@ -122,7 +122,7 @@ const PRODUCTS: Product[] = [
     gets: [l('Account hoàn chỉnh theo build yêu cầu', 'A complete account built to your spec'), l('Gear & passive tối ưu cho chiến thuật farm', 'Gear and passives tuned for your farm strategy'), l('Báo giá & lộ trình rõ trước khi làm', 'Clear quote and roadmap before we start')],
   },
   {
-    id: 'craft-gear', cat: 'premium', img: 'card-items.webp', goal: true,
+    id: 'craft-gear', cat: 'premium', img: 'boost/craft-gear.png', goal: true,
     name: l('Craft Gear Endgame', 'Endgame gear crafting'),
     bullets: [l('Vũ khí, giáp, trang sức theo build', 'Weapons, armour, jewellery for your build'), l('Opt cao, base chuẩn', 'High rolls, clean bases'), l('Báo giá trước khi craft', 'Quote before crafting')],
     desc: l('Dịch vụ cao cấp: chế tạo và tối ưu trang bị endgame cho build của bạn — chọn base, craft opt và hoàn thiện từng món theo ngân sách đã chốt.',
@@ -130,7 +130,7 @@ const PRODUCTS: Product[] = [
     gets: [l('Trang bị endgame theo yêu cầu', 'Endgame gear as requested'), l('Opt được chốt trước khi craft', 'Mods agreed before crafting'), l('Bàn giao trong game kèm ảnh chụp', 'Handed over in game with screenshots')],
   },
   {
-    id: 'custom', cat: 'premium', img: 'card-custom.webp', goal: true,
+    id: 'custom', cat: 'premium', img: 'boost/custom-order.png', goal: true,
     name: l('Đơn theo yêu cầu', 'Custom order'),
     bullets: [l('Mọi thứ chưa có trong danh sách', 'Anything not on the list'), l('Mô tả mục tiêu của bạn', 'Describe your goal'), l('Lên kế hoạch cùng team', 'Plan it with the team')],
     desc: l('Có ý tưởng khác? Mô tả mục tiêu, team sẽ trao đổi và lên kế hoạch cùng bạn. Thanh toán bằng USDT sau khi chốt giá.', 'Have something else in mind? Describe it and we will plan it with you. Paid in USDT once the price is agreed.'),
@@ -155,7 +155,7 @@ const UI = {
     league: 'League', char: 'Tên nhân vật (không bắt buộc)', charPh: 'Để team tìm đúng nhân vật', goal: 'Mô tả yêu cầu', goalPh: 'Level hiện tại, build đang chơi và điều bạn muốn đạt...',
     notes: 'Ghi chú (không bắt buộc)', notesPh: 'Giờ chơi, điều cần tránh, bất cứ điều gì team nên biết...',
     sum: 'Tóm tắt đơn hàng', svc: 'Dịch vụ', opt: 'Lựa chọn', total: 'Tổng cộng', totalNeg: 'Liên hệ chúng tôi trên Discord để chốt giá (USDT) trước khi bắt đầu',
-    pay: 'Thanh toán bằng USDT (TRC20 / BEP20). Thông tin thanh toán gửi trong Discord sau khi chốt đơn; trang web không nhận tiền.',
+    pay: 'Thanh toán bằng USDT qua mạng BSC (BEP20). Thông tin thanh toán gửi trong Discord sau khi chốt đơn; trang web không nhận tiền.',
     copy: 'Sao chép tóm tắt đơn', discord: 'Liên hệ Discord để đặt đơn', copied: 'Đã sao chép! Dán vào Discord để đặt đơn.', copyFail: 'Không sao chép được, hãy bôi đen và sao chép thủ công.',
     unit: { hour: 'Số giờ', order: 'Số đơn' }, per: { hour: 'giờ', order: 'đơn' },
     head: 'GeGe Team — đơn POE 2', brandSub: 'POE 2 Boosting',
@@ -169,7 +169,7 @@ const UI = {
     league: 'League', char: 'Character name (optional)', charPh: 'So the team finds the right character', goal: 'Describe your request', goalPh: 'Your current level, the build you play and what you want to reach...',
     notes: 'Notes (optional)', notesPh: 'Play times, things to avoid, anything we should know...',
     sum: 'Order summary', svc: 'Service', opt: 'Option', total: 'Total', totalNeg: 'Contact us on Discord to agree the price (USDT) before we start',
-    pay: 'Paid in USDT (TRC20 / BEP20). Payment details are shared on Discord after the order is confirmed; this site never takes payments.',
+    pay: 'Paid in USDT on BSC (BEP20). Payment details are shared on Discord after the order is confirmed; this site never takes payments.',
     copy: 'Copy order summary', discord: 'Contact Discord to place order', copied: 'Copied! Paste it into Discord to place your order.', copyFail: "Couldn't copy. Select the summary text manually.",
     unit: { hour: 'Hours', order: 'Orders' }, per: { hour: 'hour', order: 'order' },
     head: 'GeGe Team — POE 2 order', brandSub: 'POE 2 Boosting',
@@ -245,11 +245,6 @@ export const BoosterSection: React.FC<BoosterSectionProps> = ({ lang = 'vi' }) =
                 {u.all}<span className="cnt">{PRODUCTS.length}</span>
               </button>
             </div>
-            <a className="bw-ask" href={DISCORD} target="_blank" rel="noopener noreferrer">
-              <span className="bw-ask-mail" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></svg></span>
-              <span className="bw-ask-line">{u.ask}</span>
-              <svg className="bw-ask-pen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 3.5a2.1 2.1 0 0 1 3 3L8 18.5l-4 1 1-4Z" /><path d="m15 5.5 3 3" /></svg>
-            </a>
           </aside>
 
           <div className="bw-main" ref={mainRef}>

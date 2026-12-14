@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  Calculator,
-  ChevronDown,
   Gamepad2,
   Menu,
   RefreshCw,
@@ -13,7 +11,25 @@ import { BoosterSection } from './components/BoosterSection';
 import { EmberField } from './components/PoeDecor';
 import { AskFloat } from './components/AskFloat';
 import { CurrencyGuide, GuidePrefill } from './components/CurrencyGuide';
-import { CURRENCIES, CurrencyId, DISCORD, LEAGUES, USDT_VND, buyRateOf, fmtRate, fmtVnd, rateOf } from './data';
+import { InfoSections } from './components/InfoSections';
+import { CURRENCIES, CurrencyId, DISCORD, LEAGUES, USDT_VND, buyRateOf, fmtRate, fmtUsdt, fmtVnd, fmtVndK, rateOf } from './data';
+
+const FlagVN = () => (
+  <svg viewBox="0 0 24 16" width="20" height="14" aria-hidden="true">
+    <rect width="24" height="16" rx="2" fill="#da251d" />
+    <path d="M12 3.1l1.4 4.2h4.4l-3.6 2.6 1.4 4.2L12 11.5l-3.6 2.6 1.4-4.2L6.2 7.3h4.4z" fill="#ffcd00" />
+  </svg>
+);
+
+const FlagUK = () => (
+  <svg viewBox="0 0 24 16" width="20" height="14" aria-hidden="true">
+    <rect width="24" height="16" rx="2" fill="#012169" />
+    <path d="M0 0l24 16M24 0L0 16" stroke="#ffffff" strokeWidth="3.2" />
+    <path d="M0 0l24 16M24 0L0 16" stroke="#c8102e" strokeWidth="1.6" />
+    <path d="M12 0v16M0 8h24" stroke="#ffffff" strokeWidth="5" />
+    <path d="M12 0v16M0 8h24" stroke="#c8102e" strokeWidth="3" />
+  </svg>
+);
 
 function App() {
   const [lang, setLang] = useState<Language>('vi');
@@ -56,8 +72,16 @@ function App() {
   const league = LEAGUES.find((x) => x.code === activeLeague) || LEAGUES[0];
   const calcLeagueData = LEAGUES.find((x) => x.code === calcLeague) || LEAGUES[0];
   const isBuyMode = trade?.mode === 'buy';
+  const isDivineActive = trade?.cur === 'divine';
   const calcRate = isBuyMode ? buyRateOf(calcLeagueData, calcCurrency) : rateOf(calcLeagueData, calcCurrency);
   const calcUnit = CURRENCIES.find((c) => c.id === calcCurrency)!.unit[lang];
+
+  const divineCur = CURRENCIES.find((c) => c.id === 'divine')!;
+  const mirrorCur = CURRENCIES.find((c) => c.id === 'mirror')!;
+  const divineSellRate = rateOf(league, 'divine');
+  const divineBuyRate = buyRateOf(league, 'divine');
+  const divineSellVnd = Math.round(divineSellRate * USDT_VND);
+  const divineBuyVnd = Math.round(divineBuyRate * USDT_VND);
 
   const numericCalcAmount = typeof calcAmount === 'number' ? calcAmount : (parseFloat(calcAmount) || 0);
   const calcTotalUsdt = numericCalcAmount * calcRate;
@@ -65,11 +89,11 @@ function App() {
 
   const [guidePrefill, setGuidePrefill] = useState<GuidePrefill>({ league: LEAGUES[0].code, currency: 'divine', amount: 0, n: 0 });
 
-  // Bấm vào dòng Divine hoặc Mirror → sổ xuống ngay dưới dòng đó
-  const toggleRow = (cur: CurrencyId) => {
+  // Bấm BÁN / MUA Divine → mở bảng tính ngay dưới khối Divine (bấm lại cùng nút thì thu gọn)
+  const openTrade = (mode: 'sell' | 'buy') => {
     setCalcLeague(activeLeague);
-    setCalcCurrency(cur);
-    setTrade((prev) => (prev?.cur === cur ? null : { cur, mode: prev?.mode || 'sell' }));
+    setCalcCurrency('divine');
+    setTrade((prev) => (prev?.cur === 'divine' && prev.mode === mode ? null : { cur: 'divine', mode }));
   };
 
   // Chọn BÁN / MUA bên trong phần sổ xuống
@@ -77,9 +101,71 @@ function App() {
     setCalcLeague(activeLeague);
     setCalcCurrency(cur);
     setTrade({ cur, mode });
+    setSlipNote('');
   };
 
-  const mirrorInDivine = useMemo(() => Math.round(league.mirror / league.divine), [league]);
+  const [slipNote, setSlipNote] = useState('');
+
+  const copySlipText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    }
+  };
+
+  const buildTradeSlip = (mode: 'sell' | 'buy') => {
+    const rateUsdt = mode === 'sell' ? divineSellRate : divineBuyRate;
+    const rateVnd = mode === 'sell' ? divineSellVnd : divineBuyVnd;
+    const totalUsdt = numericCalcAmount * rateUsdt;
+    const totalVnd = Math.round(totalUsdt * USDT_VND);
+    if (lang === 'vi') {
+      return [
+        `GeGe Team — Phiếu ${mode === 'sell' ? 'bán' : 'mua'} Divine Orb (POE 2)`,
+        `League: ${league.name.vi} · ${league.sub.vi}`,
+        `Số lượng: ${numericCalcAmount.toLocaleString('vi-VN')} Divine`,
+        `Rate ${mode === 'sell' ? 'bán' : 'mua'}: ${fmtVndK(rateVnd)} đ / 1 Divine (≈ ${fmtRate(rateUsdt)})`,
+        `Mạng USDT: BSC (BEP20) — bắt buộc`,
+        `Thành tiền: ${fmtVnd(totalVnd, 'vi')} (≈ ${fmtUsdt(totalUsdt)})`,
+      ].join('\n');
+    }
+    return [
+      `GeGe Team — Divine Orb ${mode === 'sell' ? 'sell' : 'buy'} slip (POE 2)`,
+      `League: ${league.name.en} · ${league.sub.en}`,
+      `Amount: ${numericCalcAmount.toLocaleString('en-US')} Divine`,
+      `Rate: ${fmtVndK(rateVnd)} VND / 1 Divine (≈ ${fmtRate(rateUsdt)})`,
+      `USDT network: BSC (BEP20) — required`,
+      `Total: ${fmtVnd(totalVnd, 'en')} (≈ ${fmtUsdt(totalUsdt)})`,
+    ].join('\n');
+  };
+
+  // Bấm BÁN NGAY / Mua qua Discord: sao chép phiếu (số lượng + rate + tiền) rồi mở Discord GeGe Team để gửi
+  const handleTradeNow = (e: React.MouseEvent<HTMLAnchorElement>, mode: 'sell' | 'buy') => {
+    if (numericCalcAmount <= 0) {
+      e.preventDefault();
+      setSlipNote(lang === 'vi' ? 'Nhập số lượng Divine trước khi gửi phiếu.' : 'Enter a Divine amount before sending the slip.');
+      return;
+    }
+    const text = buildTradeSlip(mode);
+    void copySlipText(text).then((ok) => {
+      setSlipNote(
+        ok
+          ? lang === 'vi'
+            ? 'Đã sao chép phiếu! Dán vào Discord để gửi GeGe Team.'
+            : 'Slip copied! Paste it into Discord to send to GeGe Team.'
+          : lang === 'vi'
+            ? 'Không sao chép được tự động — hãy chép phiếu thủ công trong Discord.'
+            : 'Could not copy automatically — paste the slip manually in Discord.'
+      );
+    });
+  };
 
   return (
     <div className="app-shell">
@@ -142,7 +228,7 @@ function App() {
           <a
             data-nav="support"
             className={activeNav === 'support' ? 'active' : ''}
-            href="https://discord.gg/t2fPyUPGY"
+            href={DISCORD}
             target="_blank"
             rel="noopener noreferrer"
             onMouseEnter={handleNavHover}
@@ -164,7 +250,10 @@ function App() {
             onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
             title={lang === 'vi' ? 'Chuyển sang Tiếng Anh (English)' : 'Switch to Vietnamese'}
           >
-            <span>{lang === 'vi' ? '🇻🇳 VN' : '🇬🇧 EN'}</span>
+            <span className="lang-toggle-inner">
+              <span className="lang-flag">{lang === 'vi' ? <FlagVN /> : <FlagUK />}</span>
+              <span>{lang === 'vi' ? 'VN' : 'EN'}</span>
+            </span>
           </button>
           <button
             className="menu-toggle"
@@ -183,8 +272,11 @@ function App() {
             <img src="./hero-poe2.webp" alt="" />
           </div>
           <div className="hero-copy">
-            <div className="poe2-logo" role="img" aria-label="Path of Exile 2">
-              PATH OF EXILE <b>II</b>
+            <div className="poe2-brand-row">
+              <div className="poe2-logo" role="img" aria-label="POE 2">
+                POE <b>2</b>
+              </div>
+              <span className="poe2-season">{league.name[lang]}</span>
             </div>
             <div className="eyebrow eyebrow-orange">{t.hero.eyebrow}</div>
             <h1>
@@ -215,11 +307,6 @@ function App() {
               <h2>
                 {t.pricing.title} <em>{t.pricing.titleEm}</em>
               </h2>
-              <p>{t.pricing.subtitle}</p>
-            </div>
-            <div className="updated updated-orange">
-              <span className="live-pulse-dot" />
-              {t.pricing.updated} <b>{t.pricing.justNow}</b>
             </div>
           </div>
 
@@ -230,7 +317,7 @@ function App() {
                   <Gamepad2 size={18} />
                   <span>
                     <small>{t.pricing.viewingGame}</small>
-                    <b>PATH OF EXILE 2</b>
+                    <b>POE 2</b>
                   </span>
                 </div>
               </div>
@@ -244,196 +331,155 @@ function App() {
               </button>
             </div>
 
-            {/* Server duy nhất: NEW LEAGUE */}
-            <div className="server-line">
-              <span className="server-pill">
-                <span className="live-pulse-dot" />
-                <b>{league.name[lang]}</b>
-                <i>·</i>
-                <span>{league.sub[lang]}</span>
-              </span>
-              <small>{t.pricing.serverNote}</small>
-            </div>
-
-            {/* Bảng giá gọn: bấm trực tiếp vào Divine hoặc Mirror để sổ bảng tính ngay dưới dòng đó */}
+            {/* Divine Orb nổi bật: rate Việt + 2 nút BÁN / MUA; Mirror để thương lượng */}
             <div className="price-list">
-              {CURRENCIES.map((cur) => {
-                const rate = rateOf(league, cur.id);
-                const buy = buyRateOf(league, cur.id);
-                const isActive = trade?.cur === cur.id;
-                const curUnit = cur.unit[lang];
-                const curRate = isBuyMode ? buy : rate;
-                const totalUsdt = numericCalcAmount * curRate;
-                const totalVnd = Math.round(totalUsdt * USDT_VND);
-                const quickList = cur.id === 'mirror' ? [1, 2, 5, 10] : [100, 500, 1000, 5000, 10000];
-                return (
-                  <div key={cur.id} className={`price-item ${isActive ? 'is-open' : ''}`}>
+              <div className={`price-item divine-spot ${isDivineActive ? 'is-open' : ''}`}>
+                <div className="divine-spot-body">
+                  <div className="divine-spot-top">
+                    <div className="divine-id">
+                      <img src={divineCur.icon} alt="" className="pr-icon" />
+                      <div className="divine-id-text">
+                        <b>{divineCur.name[lang]}</b>
+                        <small>
+                          {lang === 'vi' ? 'Chọn BÁN hoặc MUA để tính tiền' : 'Choose SELL or BUY to calculate'}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="divine-actions">
                     <button
                       type="button"
-                      className={`price-row ${isActive ? 'is-active' : ''}`}
-                      onClick={() => toggleRow(cur.id)}
-                      aria-expanded={isActive}
+                      className={`divine-act divine-act-sell ${isDivineActive && !isBuyMode ? 'is-on' : ''}`}
+                      onClick={() => openTrade('sell')}
+                      aria-expanded={isDivineActive && !isBuyMode}
                     >
-                      <img src={cur.icon} alt="" className="pr-icon" />
-                      <div className="pr-name">
-                        <b>{cur.name[lang]}</b>
-                        <small>{t.pricing.perUnit} {curUnit}</small>
-                      </div>
-                      <div className="pr-quote">
-                        <span className="pq pq-sell">
-                          <small>{t.pricing.rateSellShort}</small>
-                          <b>{fmtRate(rate)}</b>
-                        </span>
-                        <span className="pq pq-buy">
-                          <small>{t.pricing.rateBuyShort}</small>
-                          <b>{fmtRate(buy)}</b>
-                        </span>
-                      </div>
-                      <span className="pr-caret" aria-hidden="true">
-                        <span className="pr-caret-label">
-                          {isActive
-                            ? lang === 'vi' ? 'Thu gọn' : 'Close'
-                            : lang === 'vi' ? 'Chọn' : 'Select'}
-                        </span>
-                        <ChevronDown size={18} />
+                      <span className="divine-act-rate">
+                        {fmtVndK(divineSellVnd)}<span>đ / Divine</span>
+                      </span>
+                      <span className="divine-act-label">
+                        {lang === 'vi' ? 'BÁN DIVINE' : 'SELL DIVINE'}
                       </span>
                     </button>
+                    <button
+                      type="button"
+                      className={`divine-act divine-act-buy ${isDivineActive && isBuyMode ? 'is-on' : ''}`}
+                      onClick={() => openTrade('buy')}
+                      aria-expanded={isDivineActive && isBuyMode}
+                    >
+                      <span className="divine-act-rate">
+                        {fmtVndK(divineBuyVnd)}<span>đ / Divine</span>
+                      </span>
+                      <span className="divine-act-label">
+                        {lang === 'vi' ? 'MUA DIVINE' : 'BUY DIVINE'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
 
-                    {isActive && (
-                      <div
-                        className={`price-drawer ${isBuyMode ? 'is-buy' : 'is-sell'}`}
-                        id="calc-widget"
-                      >
-                        <div className="pd-top">
-                          <div className="pd-top-left">
-                            <Calculator size={17} />
-                            <span>
-                              {lang === 'vi'
-                                ? 'Chọn BÁN hoặc MUA rồi nhập số lượng'
-                                : 'Choose SELL or BUY, then enter the amount'}
-                            </span>
-                          </div>
-                          <div className="calc2-modes">
-                            <button
-                              type="button"
-                              className={`calc2-mode ${!isBuyMode ? 'active' : ''}`}
-                              onClick={() => setTradeMode(cur.id, 'sell')}
-                            >
-                              {t.pricing.modeSell} · {fmtRate(rate)}
-                            </button>
-                            <button
-                              type="button"
-                              className={`calc2-mode ${isBuyMode ? 'active' : ''}`}
-                              onClick={() => setTradeMode(cur.id, 'buy')}
-                            >
-                              {t.pricing.modeBuy} · {fmtRate(buy)}
-                            </button>
-                          </div>
+                {isDivineActive && (
+                  <div
+                    className={`price-drawer ${isBuyMode ? 'is-buy' : 'is-sell'}`}
+                    id="calc-widget"
+                  >
+                    <div className="pd-top">
+                      <div className="calc2-modes">
+                        <button
+                          type="button"
+                          className={`calc2-mode ${!isBuyMode ? 'active' : ''}`}
+                          onClick={() => setTradeMode('divine', 'sell')}
+                        >
+                          {t.pricing.modeSell} · {fmtVndK(divineSellVnd)}
+                        </button>
+                        <button
+                          type="button"
+                          className={`calc2-mode ${isBuyMode ? 'active' : ''}`}
+                          onClick={() => setTradeMode('divine', 'buy')}
+                        >
+                          {t.pricing.modeBuy} · {fmtVndK(divineBuyVnd)}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="pd-grid">
+                      <div className="calc2-step">
+                        <div className="calc2-step-label">
+                          <em>1</em> {isBuyMode ? t.calculator.stepAmountBuy : t.calculator.stepAmount}
                         </div>
-
-                        <div className="pd-grid">
-                          <div className="calc2-step">
-                            <div className="calc2-step-label">
-                              <em>1</em> {isBuyMode ? t.calculator.stepAmountBuy : t.calculator.stepAmount}
-                            </div>
-                            <div className="calc2-amount">
-                              <input
-                                type="number"
-                                min="0"
-                                step="1"
-                                inputMode="decimal"
-                                placeholder={t.calculator.amountPlaceholder}
-                                value={calcAmount}
-                                onFocus={(e) => e.target.select()}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  if (val === '') {
-                                    setCalcAmount('');
-                                  } else {
-                                    const parsed = parseFloat(val);
-                                    setCalcAmount(isNaN(parsed) ? '' : Math.max(0, parsed));
-                                  }
-                                }}
-                              />
-                              <span className="calc2-amount-unit">{curUnit}</span>
-                            </div>
-                            <div className="calc2-quick">
-                              {quickList.map((n) => (
-                                <button key={n} type="button" onClick={() => setCalcAmount(n)}>
-                                  {n.toLocaleString('vi-VN')}
-                                </button>
-                              ))}
-                              <button type="button" className="calc2-clear" onClick={() => setCalcAmount(0)}>
-                                {t.calculator.clear}
-                              </button>
-                            </div>
-                            <div className="calc2-eq">
-                              {numericCalcAmount.toLocaleString('vi-VN')} {curUnit} × {fmtRate(curRate)}
-                            </div>
-                          </div>
-
-                          <div className="calc2-result">
-                            <div className="calc2-result-label">
-                              <em>2</em> {isBuyMode ? t.calculator.stepPay : t.calculator.stepResult}
-                            </div>
-                            <div className="calc2-result-usdt">
-                              {totalUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                              <span> USDT</span>
-                            </div>
-                            <div className="calc2-result-vnd">≈ {totalVnd.toLocaleString('vi-VN')} đ</div>
-                            {isBuyMode ? (
-                              <a href={DISCORD} target="_blank" rel="noopener noreferrer" className="calc2-sell">
-                                {t.calculator.buyNow} <ArrowRight size={16} />
-                              </a>
-                            ) : (
-                              <a
-                                href="#currency-guide"
-                                className="calc2-sell"
-                                onClick={() =>
-                                  setGuidePrefill((p) => ({
-                                    league: calcLeague,
-                                    currency: cur.id,
-                                    amount: numericCalcAmount,
-                                    n: p.n + 1,
-                                  }))
-                                }
-                              >
-                                {t.calculator.sellNow} <ArrowRight size={16} />
-                              </a>
-                            )}
-                            <div className="calc2-pay">
-                              <img src="./usdt-icon.svg" alt="USDT" />
-                              {isBuyMode ? t.calculator.buyPayNote : t.calculator.payoutNote}
-                            </div>
-                          </div>
+                        <div className="calc2-amount">
+                          <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            inputMode="decimal"
+                            placeholder={t.calculator.amountPlaceholder}
+                            value={calcAmount}
+                            onFocus={(e) => e.target.select()}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setSlipNote('');
+                              if (val === '') {
+                                setCalcAmount('');
+                              } else {
+                                const parsed = parseFloat(val);
+                                setCalcAmount(isNaN(parsed) ? '' : Math.max(0, parsed));
+                              }
+                            }}
+                          />
+                          <span className="calc2-amount-unit">{calcUnit}</span>
+                        </div>
+                        <div className="calc2-quick">
+                          {[50, 100, 500, 1000, 5000].map((n) => (
+                            <button key={n} type="button" onClick={() => setCalcAmount(n)}>
+                              {n.toLocaleString('vi-VN')}
+                            </button>
+                          ))}
+                          <button type="button" className="calc2-clear" onClick={() => setCalcAmount(0)}>
+                            {t.calculator.clear}
+                          </button>
+                        </div>
+                        <div className="calc2-eq">
+                          {numericCalcAmount.toLocaleString('vi-VN')} {calcUnit} × {fmtVndK(isBuyMode ? divineBuyVnd : divineSellVnd)} đ
                         </div>
                       </div>
-                    )}
+
+                      <div className="calc2-result">
+                        <div className="calc2-result-label">
+                          <em>2</em> {isBuyMode ? t.calculator.stepPay : t.calculator.stepResult}
+                        </div>
+                        <div className="calc2-result-usdt">
+                          {calcTotalUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          <span> USDT</span>
+                        </div>
+                        <div className="calc2-result-vnd">≈ {calcTotalVnd.toLocaleString('vi-VN')} đ</div>
+                        <a
+                          href={DISCORD}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="calc2-sell"
+                          onClick={(e) => handleTradeNow(e, isBuyMode ? 'buy' : 'sell')}
+                        >
+                          {isBuyMode ? t.calculator.buyNow : t.calculator.sellNow} <ArrowRight size={16} />
+                        </a>
+                        <p className="calc2-slip-note" aria-live="polite">{slipNote}</p>
+                      </div>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-
-            <div className="price-note">
-              <span>
-                {t.pricing.mirrorNote.replace('1.200', mirrorInDivine.toLocaleString('vi-VN')).replace('1,200', mirrorInDivine.toLocaleString('en-US'))} ·{' '}
-                {lang === 'vi' ? 'rate tham khảo, chốt lại trên Discord trước khi trade' : 'reference rate, confirmed on Discord before the trade'}.
-              </span>
-              <a href="#currency-guide">
-                {t.pricing.footerLink} <ArrowRight size={14} />
-              </a>
-            </div>
-
-            {!trade && (
-              <div className="calc-hint" aria-live="polite">
-                <Calculator size={17} />
-                <span>
-                  {lang === 'vi'
-                    ? 'Bấm trực tiếp vào dòng Divine Orb hoặc Mirror of Kalandra ở trên để sổ bảng tính Bán / Mua.'
-                    : 'Click directly on Divine Orb or Mirror of Kalandra above to open its Sell / Buy calculator.'}
-                </span>
+                )}
               </div>
-            )}
+
+              <div className="price-item">
+                <div className="price-row price-row-static">
+                  <img src={mirrorCur.icon} alt="" className="pr-icon" />
+                  <div className="pr-name">
+                    <b>{mirrorCur.name[lang]}</b>
+                  </div>
+                  <span className="pr-negotiable">
+                    {lang === 'vi' ? 'Thương lượng' : 'Negotiable'}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -444,6 +490,8 @@ function App() {
         <section className="support-section unified-booster-section kinah-guide-section" id="currency-guide">
           <CurrencyGuide lang={lang} prefill={guidePrefill} />
         </section>
+
+        <InfoSections />
 
         <section className="community-section" id="support">
           <div className="section-heading" style={{ marginBottom: '22px' }}>
@@ -465,7 +513,7 @@ function App() {
           <div className="community-grid">
             {/* 1. Discord (kênh chính) */}
             <a
-              href="https://discord.gg/t2fPyUPGY"
+              href={DISCORD}
               target="_blank"
               rel="noopener noreferrer"
               className="comm-channel-card comm-card-discord"

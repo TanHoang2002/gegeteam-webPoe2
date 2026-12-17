@@ -147,7 +147,7 @@ export const TRANSLATIONS = {
       amountLabel: 'Amount:',
       payoutMethod: 'Payout:',
       usdtOnly: 'USDT (BSC / BEP20)',
-      usdtRateHint: '1 USDT ≈ 26,500 VND (reference)',
+      usdtRateHint: '1 USDT ≈ 26,200 VND (reference)',
       sellNow: 'Sell Now',
       receive: 'USDT you receive',
       vndRef: '≈ VND reference',

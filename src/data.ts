@@ -6,7 +6,7 @@ export type L = { vi: string; en: string };
 export const l = (vi: string, en: string): L => ({ vi, en });
 
 export const DISCORD = 'https://discord.com/users/1425141567257055313';
-export const USDT_VND = 26500; // 1 USDT ≈ 26.500 VNĐ (chỉ để hiển thị tham khảo, thanh toán bằng USDT)
+export const USDT_VND = 26200; // 1 USDT ≈ 26.200 VNĐ (chỉ để hiển thị tham khảo, thanh toán bằng USDT)
 /* Rate Việt hiện tại cho Divine Orb (VNĐ / 1 Divine):
    - BÁN: 9.4k (người chơi bán Divine cho team)
    - MUA: 12k (người chơi mua Divine từ team) */
@@ -52,6 +52,13 @@ export const fmtUsdt = (n: number, dec = 2) =>
   n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' USDT';
 
 export const fmtRate = (n: number) => fmtUsdt(n, n < 10 ? 2 : 0);
+
+/* Ngôn ngữ không phải tiếng Việt hiển thị giá bằng USDT.
+   Rate USDT lấy 4 chữ số thập phân, thành tiền tính bằng chính số đã làm tròn đó
+   để "số lượng × rate hiển thị" ra đúng số tiền. */
+export const roundUsdtRate = (n: number) => Math.round(n * 1e4) / 1e4;
+export const fmtUsdtRate = (n: number) =>
+  roundUsdtRate(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 
 export const fmtVnd = (n: number, lang: Lang) =>
   lang === 'vi' ? n.toLocaleString('vi-VN') + ' đ' : n.toLocaleString('en-US') + ' VND';

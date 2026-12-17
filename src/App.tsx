@@ -12,7 +12,7 @@ import { EmberField } from './components/PoeDecor';
 import { AskFloat } from './components/AskFloat';
 import { CurrencyGuide, GuidePrefill } from './components/CurrencyGuide';
 import { InfoSections } from './components/InfoSections';
-import { CURRENCIES, CurrencyId, DISCORD, LEAGUES, USDT_VND, buyRateOf, fmtRate, fmtUsdt, fmtVnd, fmtVndK, rateOf } from './data';
+import { CURRENCIES, CurrencyId, DISCORD, LEAGUES, USDT_VND, buyRateOf, fmtRate, fmtUsdt, fmtUsdtRate, fmtVnd, fmtVndK, rateOf, roundUsdtRate } from './data';
 
 const FlagVN = () => (
   <svg viewBox="0 0 24 16" width="20" height="14" aria-hidden="true">
@@ -61,6 +61,14 @@ function App() {
   const handleNavHover = (e: React.MouseEvent<HTMLAnchorElement>) => moveGlow(e.currentTarget);
   const handleNavLeave = () => moveGlow(activeNavLink());
 
+  // Chữ ở đầu trang và tiêu đề tab đổi theo ngôn ngữ
+  const homeLabel = lang === 'vi' ? 'Về trang chủ GeGe Team' : 'Back to the GeGe Team home page';
+  useEffect(() => {
+    document.title = lang === 'vi'
+      ? 'GeGe Team — POE 2 | Thu mua Divine & Mirror, Boosting'
+      : 'GeGe Team — POE 2 | Buy & Sell Divine & Mirror, Boosting';
+  }, [lang]);
+
   // Máy tính USDT nhanh
   const [calcLeague, setCalcLeague] = useState(LEAGUES[0].code);
   const [calcCurrency, setCalcCurrency] = useState<CurrencyId>('divine');
@@ -69,6 +77,12 @@ function App() {
   // Bảng tính chỉ hiện khi người dùng bấm BÁN hoặc MUA ở 1 currency
   const [trade, setTrade] = useState<{ cur: CurrencyId; mode: 'sell' | 'buy' } | null>(null);
 
+  /* Tiếng Việt hiển thị giá bằng VNĐ, ngôn ngữ khác hiển thị bằng USDT */
+  const useVnd = lang === 'vi';
+  const numLocale = useVnd ? 'vi-VN' : 'en-US';
+  // Giá in trên nút BÁN / MUA theo ngôn ngữ đang chọn
+  const rateText = (vnd: number, usdt: number, withUnit = false) =>
+    useVnd ? fmtVndK(vnd) : fmtUsdtRate(usdt) + (withUnit ? ' USDT' : '');
   const league = LEAGUES.find((x) => x.code === activeLeague) || LEAGUES[0];
   const calcLeagueData = LEAGUES.find((x) => x.code === calcLeague) || LEAGUES[0];
   const isBuyMode = trade?.mode === 'buy';
@@ -84,7 +98,7 @@ function App() {
   const divineBuyVnd = Math.round(divineBuyRate * USDT_VND);
 
   const numericCalcAmount = typeof calcAmount === 'number' ? calcAmount : (parseFloat(calcAmount) || 0);
-  const calcTotalUsdt = numericCalcAmount * calcRate;
+  const calcTotalUsdt = numericCalcAmount * (useVnd ? calcRate : roundUsdtRate(calcRate));
   const calcTotalVnd = Math.round(calcTotalUsdt * USDT_VND);
 
   const [guidePrefill, setGuidePrefill] = useState<GuidePrefill>({ league: LEAGUES[0].code, currency: 'divine', amount: 0, n: 0 });
@@ -140,9 +154,9 @@ function App() {
       `GeGe Team — Divine Orb ${mode === 'sell' ? 'sell' : 'buy'} slip (POE 2)`,
       `League: ${league.name.en} · ${league.sub.en}`,
       `Amount: ${numericCalcAmount.toLocaleString('en-US')} Divine`,
-      `Rate: ${fmtVndK(rateVnd)} VND / 1 Divine (≈ ${fmtRate(rateUsdt)})`,
+      `Rate: ${fmtUsdtRate(rateUsdt)} USDT / 1 Divine`,
       `USDT network: BSC (BEP20) — required`,
-      `Total: ${fmtVnd(totalVnd, 'en')} (≈ ${fmtUsdt(totalUsdt)})`,
+      `Total: ${fmtUsdt(numericCalcAmount * roundUsdtRate(rateUsdt))}`,
     ].join('\n');
   };
 
@@ -173,7 +187,7 @@ function App() {
       <div className="ambient ambient-two" />
       <EmberField />
       <header className="site-header">
-        <a className="brand" href="../../" title="Về trang chủ GeGe Team" aria-label="Về trang chủ GeGe Team">
+        <a className="brand" href="../../" title={homeLabel} aria-label={homeLabel}>
           <img src="./gegeteam-logo.webp" alt="GeGe Team Logo" className="brand-logo-img" />
           <span className="brand-text-wrap">
             <strong>GEGE</strong>
@@ -257,7 +271,7 @@ function App() {
           </button>
           <button
             className="menu-toggle"
-            aria-label="Mở menu"
+            aria-label={lang === 'vi' ? 'Mở menu' : 'Open menu'}
             onClick={() => setMobileMenu(!mobileMenu)}
           >
             {mobileMenu ? <X size={20} /> : <Menu size={20} />}
@@ -355,7 +369,7 @@ function App() {
                       aria-expanded={isDivineActive && !isBuyMode}
                     >
                       <span className="divine-act-rate">
-                        {fmtVndK(divineSellVnd)}<span>đ / Divine</span>
+                        {rateText(divineSellVnd, divineSellRate)}<span>{useVnd ? 'đ / Divine' : 'USDT / Divine'}</span>
                       </span>
                       <span className="divine-act-label">
                         {lang === 'vi' ? 'BÁN DIVINE' : 'SELL DIVINE'}
@@ -368,7 +382,7 @@ function App() {
                       aria-expanded={isDivineActive && isBuyMode}
                     >
                       <span className="divine-act-rate">
-                        {fmtVndK(divineBuyVnd)}<span>đ / Divine</span>
+                        {rateText(divineBuyVnd, divineBuyRate)}<span>{useVnd ? 'đ / Divine' : 'USDT / Divine'}</span>
                       </span>
                       <span className="divine-act-label">
                         {lang === 'vi' ? 'MUA DIVINE' : 'BUY DIVINE'}
@@ -389,14 +403,14 @@ function App() {
                           className={`calc2-mode ${!isBuyMode ? 'active' : ''}`}
                           onClick={() => setTradeMode('divine', 'sell')}
                         >
-                          {t.pricing.modeSell} · {fmtVndK(divineSellVnd)}
+                          {t.pricing.modeSell} · {rateText(divineSellVnd, divineSellRate, true)}
                         </button>
                         <button
                           type="button"
                           className={`calc2-mode ${isBuyMode ? 'active' : ''}`}
                           onClick={() => setTradeMode('divine', 'buy')}
                         >
-                          {t.pricing.modeBuy} · {fmtVndK(divineBuyVnd)}
+                          {t.pricing.modeBuy} · {rateText(divineBuyVnd, divineBuyRate, true)}
                         </button>
                       </div>
                     </div>
@@ -431,7 +445,7 @@ function App() {
                         <div className="calc2-quick">
                           {[50, 100, 500, 1000, 5000].map((n) => (
                             <button key={n} type="button" onClick={() => setCalcAmount(n)}>
-                              {n.toLocaleString('vi-VN')}
+                              {n.toLocaleString(numLocale)}
                             </button>
                           ))}
                           <button type="button" className="calc2-clear" onClick={() => setCalcAmount(0)}>
@@ -439,7 +453,10 @@ function App() {
                           </button>
                         </div>
                         <div className="calc2-eq">
-                          {numericCalcAmount.toLocaleString('vi-VN')} {calcUnit} × {fmtVndK(isBuyMode ? divineBuyVnd : divineSellVnd)} đ
+                          {numericCalcAmount.toLocaleString(numLocale)} {calcUnit} ×{' '}
+                          {useVnd
+                            ? `${fmtVndK(isBuyMode ? divineBuyVnd : divineSellVnd)} đ`
+                            : `${fmtUsdtRate(isBuyMode ? divineBuyRate : divineSellRate)} USDT`}
                         </div>
                       </div>
 
@@ -451,7 +468,9 @@ function App() {
                           {calcTotalUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           <span> USDT</span>
                         </div>
-                        <div className="calc2-result-vnd">≈ {calcTotalVnd.toLocaleString('vi-VN')} đ</div>
+                        {useVnd && (
+                          <div className="calc2-result-vnd">≈ {calcTotalVnd.toLocaleString('vi-VN')} đ</div>
+                        )}
                         <a
                           href={DISCORD}
                           target="_blank"
@@ -491,7 +510,7 @@ function App() {
           <CurrencyGuide lang={lang} prefill={guidePrefill} />
         </section>
 
-        <InfoSections />
+        <InfoSections lang={lang} />
 
         <section className="community-section" id="support">
           <div className="section-heading" style={{ marginBottom: '22px' }}>

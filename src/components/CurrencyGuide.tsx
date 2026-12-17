@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './booster-wow.css';
-import { CURRENCIES, CurrencyId, DISCORD, LEAGUES, Lang, USDT_VND, fmtRate, fmtUsdt, fmtVnd, fmtVndK, rateOf } from '../data';
+import { CURRENCIES, CurrencyId, DISCORD, LEAGUES, Lang, USDT_VND, fmtRate, fmtUsdt, fmtUsdtRate, fmtVnd, fmtVndK, rateOf, roundUsdtRate } from '../data';
 
 /* Hướng dẫn mua / bán Divine - Mirror ở cuối trang: phiếu gọn (chọn currency, số lượng, ghi chú),
    mạng USDT cố định BSC (BEP20); gửi phiếu qua Discord để admin GeGe Team xác nhận rồi trade. */
@@ -144,21 +144,34 @@ export const CurrencyGuide: React.FC<{ lang?: Lang; prefill?: GuidePrefill }> = 
   const cur = CURRENCIES.find(c => c.id === currency)!;
   const isMirror = currency === 'mirror';
   const negotiable = lang === 'vi' ? 'Thương lượng' : 'Negotiable';
+  /* Tiếng Việt hiển thị giá bằng VNĐ, ngôn ngữ khác hiển thị bằng USDT */
+  const useVnd = lang === 'vi';
   const rate = rateOf(league, currency);
   const m = Math.max(0, parseFloat(amount.replace(',', '.')) || 0);
-  const totalUsdt = isMirror ? 0 : m * rate;
+  const totalUsdt = isMirror ? 0 : m * (useVnd ? rate : roundUsdtRate(rate));
   const totalVnd = Math.round(totalUsdt * USDT_VND);
+  const rateText = isMirror
+    ? negotiable
+    : useVnd
+      ? `${fmtVndK(Math.round(rate * USDT_VND))} đ (≈ ${fmtRate(rate)}) / 1 ${cur.unit[lang]}`
+      : `${fmtUsdtRate(rate)} USDT / 1 ${cur.unit[lang]}`;
 
   const rows: [string, string][] = [
     [u.currency, cur.name[lang]],
-    [u.rate, isMirror ? negotiable : `${fmtVndK(Math.round(rate * USDT_VND))} đ (≈ ${fmtRate(rate)}) / 1 ${cur.unit[lang]}`],
+    [u.rate, rateText],
   ];
   if (m > 0) rows.push([u.amount, `${m.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US')} ${cur.unit[lang]}`]);
   rows.push([u.networkLabel, u.networkFixed]);
   if (notes.trim()) rows.push([u.notes, notes.trim()]);
 
   const copy = async () => {
-    const totalText = isMirror ? negotiable : m > 0 ? `${fmtUsdt(totalUsdt)} (≈ ${fmtVnd(totalVnd, lang)})` : '—';
+    const totalText = isMirror
+      ? negotiable
+      : m > 0
+        ? useVnd
+          ? `${fmtUsdt(totalUsdt)} (≈ ${fmtVnd(totalVnd, lang)})`
+          : fmtUsdt(totalUsdt)
+        : '—';
     const text = [u.head, ...rows.map(([k, v]) => `${k}: ${v}`), `${u.total}: ${totalText}`].join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -222,7 +235,7 @@ export const CurrencyGuide: React.FC<{ lang?: Lang; prefill?: GuidePrefill }> = 
             {isMirror ? (
               <p className="kg-empty">{negotiable}</p>
             ) : m > 0 ? (
-              <p>{fmtUsdt(totalUsdt)}<small>≈ {fmtVnd(totalVnd, lang)}</small></p>
+              <p>{fmtUsdt(totalUsdt)}{useVnd && <small>≈ {fmtVnd(totalVnd, lang)}</small>}</p>
             ) : (
               <p className="kg-empty">{u.empty}</p>
             )}
